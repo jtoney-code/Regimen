@@ -14,6 +14,9 @@ A patient-facing SMART on FHIR app that helps patients reconcile medications & i
 | Launch mode | (Words) |
 | Settings to enter | (Words) |
 
+Steps:
+1. (Words)
+
 ## Files
 
 | File | Purpose |
