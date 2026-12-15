@@ -115,9 +115,6 @@
 <body>
   <main class="shell">
     <header class="masthead">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg>
-      </div>
       <div>
         <h1>Regimen</h1>
         <p class="eyebrow">A clear view of your current medications</p>
@@ -163,7 +160,7 @@
         <div class="medication-card">
           <div id="medication-loading" class="table-wrap" aria-label="Loading medication information" aria-live="polite">
             <table>
-              <thead><tr><th>Medication</th><th>Dosage instructions</th><th>Refills</th><th>Intent</th><th>Time period</th></tr></thead>
+              <thead><tr><th>Medication</th><th>Dosage instructions</th><th>Time period</th></tr></thead>
               <tbody>
                 <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td></tr>
                 <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td></tr>
@@ -173,7 +170,7 @@
           <div id="medication-table" class="table-wrap" hidden>
             <table>
               <thead>
-                <tr><th scope="col">Medication</th><th scope="col">Dosage instructions</th><th scope="col">Refills allowed</th><th scope="col">Intent</th><th scope="col">Time period</th></tr>
+                <tr><th scope="col">Medication</th><th scope="col">Dosage instructions</th><th scope="col">Time period</th></tr>
               </thead>
               <tbody id="medication-rows"></tbody>
             </table>
@@ -316,8 +313,6 @@
         var tr = document.createElement("tr");
         addCell(tr, "Medication", item.name, "drug-name");
         addCell(tr, "Dosage instructions", item.dosage);
-        addCell(tr, "Refills allowed", item.refills);
-        addCell(tr, "Intent", item.intent);
         addCell(tr, "Time period", item.period);
         body.appendChild(tr);
       });
