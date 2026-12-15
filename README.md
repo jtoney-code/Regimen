@@ -11,11 +11,15 @@ A patient-facing SMART on FHIR app that helps patients reconcile medications & i
 | --- | --- |
 | First URL to open | `https://jtoney-code.github.io/Regimen/` |
 | Sandbox |  SMART Health IT R4 sandbox `(launch.smarthealthit.org)`. No launcher setup is needed: `launch.html` already contains the sandbox settings. |
-| Launch mode | (Words) |
-| Settings to enter | (Words) |
+| Launch mode | Patient standalone launch (sandbox launch type 3) |
+| Settings to enter | None. All configuration is public and already in launch.html (see Requirement 3). |
 
 Steps:
-1. (Words)
+1. Open the first URL above. The page shows **"Welcome to Regimen."** Select **Sign in**. The page should then show **"Starting patient sign-in…"** and redirects to the sandbox.
+2. On **Patient Login**, choose any patient and select **Login**. The sandbox accepts any password for its demo users.
+3. On **Authorize App Launch**, review the requested permissions and select **Approve.**
+4. The browser returns to `index.html.` **Success:** the page titled **Regimen** shows in descending order a patient banner listing patient name, date of birth & age, a chart of patient's current medications, the patient's International Patient Summary (IPS), & buttons allowing for downloading IPS document and creating a SMART Health Link.
+5. 
 
 ## Files
 
