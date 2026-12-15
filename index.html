@@ -73,6 +73,9 @@
     td:first-child { min-width: 190px; }
     .drug-name { display: block; font-weight: 700; color: var(--ink); }
     .drug-detail { display: block; margin-top: 4px; color: var(--muted); font-size: .83rem; }
+    .medlineplus-status { line-height: 1.45; }
+    .medlineplus-status a { display: inline-block; margin: 3px 10px 0 0; font-weight: 650; }
+    .medlineplus-source { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; }
     .cell-muted { color: var(--muted); }
     .empty-state { padding: 48px 22px; text-align: center; }
     .empty-icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 13px; border-radius: 16px; background: var(--soft-teal); color: var(--teal-dark); }
@@ -162,8 +165,8 @@
             <table>
               <thead><tr><th>Medication</th><th>Dosage instructions</th><th>Time period</th></tr></thead>
               <tbody>
-                <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td></tr>
-                <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td></tr>
+                <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td></tr>
+                <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td></tr>
               </tbody>
             </table>
           </div>
@@ -230,11 +233,15 @@
         var statementResult = results[1];
         var requestResult = results[2];
         var records = statementResult.items.concat(requestResult.items);
-        showMedications(records);
-        var errors = [];
+        return resolveMedicationReferences(client, records).then(function (resolvedRecords) {
+          showMedications(resolvedRecords);
+          lookupMedlinePlus(resolvedRecords);
+        }).then(function () {
+          var errors = [];
         if (statementResult.error) errors.push("Medication statements could not be loaded.");
         if (requestResult.error) errors.push("Prescription orders could not be loaded.");
-        if (errors.length) showMedicationError(errors.join(" ") + " Other available information is still shown.");
+          if (errors.length) showMedicationError(errors.join(" ") + " Other available information is still shown.");
+        });
       }).catch(function (error) {
         showStartupError(error);
         throw error;
@@ -297,7 +304,7 @@
     }
 
     // This turns active MedicationStatement and MedicationRequest resources into display rows.
-    // It reads medication, dosage, refill, intent, and period fields; the student should see one row per medication.
+    // It reads medication, dosage, and period fields; the student also sees a MedlinePlus status/link under the medication name.
     function showMedications(resources) {
       var rows = resources.filter(isCurrentMedication).map(toMedicationRow);
       var merged = mergeMedicationRows(rows);
@@ -309,15 +316,249 @@
       }
       var body = document.getElementById("medication-rows");
       body.textContent = "";
-      merged.forEach(function (item) {
+      merged.forEach(function (item, index) {
         var tr = document.createElement("tr");
-        addCell(tr, "Medication", item.name, "drug-name");
+        var medicationCell = addCell(tr, "Medication", item.name, "drug-name");
+        var educationStatus = document.createElement("span");
+        educationStatus.className = "drug-detail medlineplus-status";
+        educationStatus.setAttribute("data-medlineplus-index", String(index));
+        educationStatus.textContent = item.codes.length ? "Looking up MedlinePlus information…" : "No RxNorm or NDC code recorded";
+        medicationCell.appendChild(educationStatus);
         addCell(tr, "Dosage instructions", item.dosage);
         addCell(tr, "Time period", item.period);
         body.appendChild(tr);
       });
       document.getElementById("medication-table").hidden = false;
     }
+
+
+    // This resolves FHIR Medication references attached to MedicationRequest and MedicationStatement.
+    // It reads only Medication/{id} references already present on the patient's medication records; the student sees standardized codes when the referenced resource contains them.
+    function resolveMedicationReferences(client, records) {
+      var references = [];
+      records.forEach(function (resource) {
+        var reference = resource.medicationReference && resource.medicationReference.reference;
+        if (reference && reference.charAt(0) === "#" && Array.isArray(resource.contained)) {
+          resource.resolvedMedication = resource.contained.filter(function (item) {
+            return item && item.resourceType === "Medication" && reference === "#" + item.id;
+          })[0] || null;
+        } else if (reference && /^Medication\/[A-Za-z0-9.-]+(?:\/_history\/[A-Za-z0-9.-]+)?$/.test(reference)
+          && references.indexOf(reference) === -1) {
+          references.push(reference);
+        }
+      });
+      return Promise.all(references.map(function (reference) {
+        return client.request(reference).then(function (medication) {
+          return { reference: reference, medication: medication && medication.resourceType === "Medication" ? medication : null };
+        }).catch(function () {
+          return { reference: reference, medication: null };
+        });
+      })).then(function (resolved) {
+        records.forEach(function (resource) {
+          var reference = resource.medicationReference && resource.medicationReference.reference;
+          var match = resolved.filter(function (item) { return item.reference === reference; })[0];
+          if (match && match.medication) resource.resolvedMedication = match.medication;
+        });
+        return records;
+      });
+    }
+
+    // This returns the CodeableConcept from the medication field or its referenced Medication resource.
+    // The student should see a medication label and code even when FHIR uses medicationReference instead of medicationCodeableConcept.
+    function getMedicationConcept(resource) {
+      if (resource.medicationCodeableConcept) return resource.medicationCodeableConcept;
+      if (resource.resolvedMedication && resource.resolvedMedication.code) return resource.resolvedMedication.code;
+      var reference = resource.medicationReference;
+      if (reference && reference.identifier && reference.identifier.system && reference.identifier.value) {
+        return { coding: [{ system: reference.identifier.system, code: reference.identifier.value, display: reference.display || "" }] };
+      }
+      return null;
+    }
+
+    // This extracts only recognized RxNorm RxCUI and NDC codings from a FHIR medication concept.
+    // It prefers RxNorm, then NDC; the student should see a lookup only when a standardized code exists.
+    function extractMedicationCodes(resource) {
+      var concept = getMedicationConcept(resource);
+      var coding = concept && Array.isArray(concept.coding) ? concept.coding : [];
+      var rxnormSystems = [
+        "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "https://www.nlm.nih.gov/research/umls/rxnorm",
+        "urn:oid:2.16.840.1.113883.6.88"
+      ];
+      var ndcSystems = [
+        "http://hl7.org/fhir/sid/ndc",
+        "https://hl7.org/fhir/sid/ndc",
+        "urn:oid:2.16.840.1.113883.6.69"
+      ];
+      var codes = [];
+      coding.forEach(function (item) {
+        if (!item || !item.system || !item.code) return;
+        var system = String(item.system).toLowerCase();
+        var code = String(item.code).trim();
+        if (!code) return;
+        if (rxnormSystems.indexOf(system) !== -1) codes.push({ type: "rxnorm", system: "2.16.840.1.113883.6.88", code: code });
+        else if (ndcSystems.indexOf(system) !== -1) codes.push({ type: "ndc", system: "2.16.840.1.113883.6.69", code: code });
+      });
+      codes.sort(function (left, right) { return left.type === "rxnorm" ? -1 : right.type === "rxnorm" ? 1 : 0; });
+      return mergeMedicationCodes([], codes);
+    }
+
+    // This combines unique standardized codes across a statement and prescription for the same medication.
+    // It preserves RxNorm preference and prevents duplicate MedlinePlus requests for the same coding.
+    function mergeMedicationCodes(first, second) {
+      var combined = (first || []).concat(second || []);
+      var seen = {};
+      return combined.filter(function (item) {
+        var key = item.system + "|" + item.code;
+        if (seen[key]) return false;
+        seen[key] = true;
+        return true;
+      }).sort(function (left, right) { return left.type === "rxnorm" ? -1 : right.type === "rxnorm" ? 1 : 0; });
+    }
+
+    // This submits one recognized RxNorm or NDC code per request to the NLM MedlinePlus Connect REST service.
+    // It reads the returned medication article title, URL, and attribution; the student sees linked patient education under the medication.
+    function lookupMedlinePlus(records) {
+      var rows = records.filter(isCurrentMedication).map(toMedicationRow);
+      var requests = [];
+      var seen = {};
+      rows.forEach(function (row, index) {
+        if (!row.codes.length) return;
+        var code = row.codes[0];
+        var key = code.system + "|" + code.code;
+        if (!seen[key]) {
+          seen[key] = { code: code, name: row.name, indexes: [] };
+          requests.push(seen[key]);
+        }
+        seen[key].indexes.push(index);
+      });
+      function runNext(position) {
+        if (position >= requests.length) return;
+        var request = requests[position];
+        requestMedlinePlusCode(request.code, request.name).then(function (result) {
+          request.indexes.forEach(function (rowIndex) { renderMedlinePlusResult(rowIndex, result); });
+        }).catch(function () {
+          request.indexes.forEach(function (rowIndex) {
+            renderMedlinePlusResult(rowIndex, { error: true, entries: [] });
+          });
+        }).then(function () {
+          // A short pause keeps repeated launches comfortably below the NLM limit of 100 requests per minute.
+          window.setTimeout(function () { runNext(position + 1); }, 700);
+        });
+      }
+      runNext(0);
+    }
+
+    // This calls MedlinePlus Connect using its documented JSONP response format and caches results for 12 hours.
+    // It sends only a medication code and medication name, never patient identifiers or clinical demographics.
+    function requestMedlinePlusCode(code, drugName) {
+      var cacheKey = "regimen.medlineplus.v1." + code.system + "." + code.code;
+      try {
+        var cached = sessionStorage.getItem(cacheKey);
+        if (cached) {
+          var parsed = JSON.parse(cached);
+          if (parsed && Date.now() - parsed.savedAt < 12 * 60 * 60 * 1000) return Promise.resolve(parsed.result);
+        }
+      } catch (ignored) {}
+
+      return new Promise(function (resolve, reject) {
+        var callbackName = "__regimenMedlinePlus" + (++medlinePlusCallbackCount);
+        var endpoint = new URL("https://connect.medlineplus.gov/service");
+        endpoint.searchParams.set("mainSearchCriteria.v.cs", code.system);
+        endpoint.searchParams.set("mainSearchCriteria.v.c", code.code);
+        endpoint.searchParams.set("mainSearchCriteria.v.dn", drugName);
+        endpoint.searchParams.set("informationRecipient.languageCode.c", "en");
+        endpoint.searchParams.set("knowledgeResponseType", "application/javascript");
+        endpoint.searchParams.set("callback", callbackName);
+        var script = document.createElement("script");
+        var settled = false;
+        var timeoutId;
+
+        function finish(error, result) {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
+          script.onerror = null;
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[callbackName]; } catch (ignored) { window[callbackName] = undefined; }
+          if (error) reject(error);
+          else {
+            try { sessionStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), result: result })); } catch (ignored) {}
+            resolve(result);
+          }
+        }
+
+        window[callbackName] = function (payload) {
+          finish(null, { entries: parseMedlinePlusEntries(payload), error: false });
+        };
+        script.onerror = function () { finish(new Error("MedlinePlus request failed.")); };
+        timeoutId = window.setTimeout(function () { finish(new Error("MedlinePlus request timed out.")); }, 15000);
+        script.src = endpoint.toString();
+        document.head.appendChild(script);
+      });
+    }
+
+    // This reads the JSON Atom feed returned by MedlinePlus Connect and validates its article links.
+    // The student should see safe HTTPS links to MedlinePlus medication information, or a no-match message.
+    function parseMedlinePlusEntries(payload) {
+      var feed = payload && payload.feed;
+      var entries = feed && feed.entry ? feed.entry : [];
+      if (!Array.isArray(entries)) entries = [entries];
+      return entries.map(function (entry) {
+        var title = entry && entry.title;
+        if (title && typeof title === "object") title = title._value || title.value || title["#text"] || "";
+        var links = entry && entry.link;
+        if (!Array.isArray(links)) links = links ? [links] : [];
+        var link = links.filter(function (item) { return item && (!item.rel || item.rel === "alternate"); })[0] || links[0];
+        var url = link && (link.href || link._href || (typeof link === "string" ? link : ""));
+        var author = entry && entry.author;
+        if (Array.isArray(author)) author = author[0];
+        if (author && typeof author === "object") author = author.name || author._value || "";
+        return { title: typeof title === "string" ? title : "", url: safeMedlinePlusUrl(url), author: typeof author === "string" ? author : "" };
+      }).filter(function (entry) { return entry.title && entry.url; });
+    }
+
+    // This accepts only HTTPS MedlinePlus domains before displaying a returned URL.
+    // The student should see a safe external article link rather than an untrusted response URL.
+    function safeMedlinePlusUrl(value) {
+      if (!value) return "";
+      try {
+        var url = new URL(value);
+        return url.protocol === "https:" && (url.hostname === "medlineplus.gov" || url.hostname.endsWith(".medlineplus.gov")) ? url.href : "";
+      } catch (ignored) {
+        return "";
+      }
+    }
+
+    // This renders the MedlinePlus result for a medication row without changing the medication data itself.
+    // The student should see a link title and clear MedlinePlus.gov attribution, or a plain no-match/unavailable message.
+    function renderMedlinePlusResult(rowIndex, result) {
+      var node = document.querySelector('[data-medlineplus-index="' + rowIndex + '"]');
+      if (!node) return;
+      node.textContent = "";
+      if (result.error) {
+        node.textContent = "MedlinePlus information is temporarily unavailable.";
+        return;
+      }
+      if (!result.entries || !result.entries.length) {
+        node.textContent = "No matching MedlinePlus article found.";
+        return;
+      }
+      result.entries.forEach(function (entry) {
+        var link = document.createElement("a");
+        link.href = entry.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = entry.title;
+        node.appendChild(link);
+      });
+      var source = document.createElement("span");
+      source.className = "medlineplus-source";
+      source.textContent = "Patient education from MedlinePlus.gov";
+      node.appendChild(source);
+    }
+
+    var medlinePlusCallbackCount = 0;
 
     // This includes active medication statements and active medication requests only.
     // It reads each resource's status field; the student should not see stopped or cancelled medication records.
@@ -331,9 +572,10 @@
     // The student should see "Not recorded" for any field missing from the FHIR resource.
     function toMedicationRow(resource) {
       var isRequest = resource.resourceType === "MedicationRequest";
-      var medication = resource.medicationCodeableConcept;
+      var medication = getMedicationConcept(resource);
       var reference = resource.medicationReference;
-      var name = codeText(medication) || (reference && reference.display) || "Medication name not recorded";
+      var referencedName = resource.resolvedMedication && codeText(resource.resolvedMedication.code);
+      var name = codeText(medication) || referencedName || (reference && reference.display) || "Medication name not recorded";
       var dosage = "Not recorded";
       if (isRequest) {
         var instruction = Array.isArray(resource.dosageInstruction) ? resource.dosageInstruction[0] : null;
@@ -364,6 +606,7 @@
       return {
         key: medicationKey(resource, name),
         name: name,
+        codes: extractMedicationCodes(resource),
         dosage: dosage,
         refills: repeats == null ? "Not recorded" : String(repeats),
         intent: isRequest ? (resource.intent || "Not recorded") : "Reported medication",
@@ -373,7 +616,7 @@
     }
 
     // This combines a statement and prescription for the same coded medication when possible.
-    // It keeps the more complete dosage and prescription details; the student should see less duplicated medication rows.
+    // It keeps the more complete dosage and merges RxNorm/NDC codings; the student should see fewer duplicate rows.
     function mergeMedicationRows(rows) {
       var output = [];
       rows.forEach(function (row) {
@@ -382,6 +625,7 @@
           output.push(row);
           return;
         }
+        existing.codes = mergeMedicationCodes(existing.codes, row.codes);
         if (row.source === "request") {
           if (row.dosage !== "Not recorded") existing.dosage = row.dosage;
           existing.refills = row.refills;
@@ -395,10 +639,11 @@
       return output;
     }
 
-    // This creates a stable comparison key from a medication code or its display name.
+    // This creates a stable comparison key from the resolved Medication code or its display name.
     // The student should see matching statements and requests combined into one medication row.
     function medicationKey(resource, name) {
-      var coding = resource.medicationCodeableConcept && resource.medicationCodeableConcept.coding;
+      var concept = getMedicationConcept(resource);
+      var coding = concept && concept.coding;
       if (Array.isArray(coding) && coding.length) {
         var first = coding.filter(Boolean)[0];
         if (first) return (first.system || "") + "|" + (first.code || first.display || name).toLowerCase();
@@ -445,6 +690,7 @@
       if (className) span.className = className;
       cell.appendChild(span);
       row.appendChild(cell);
+      return cell;
     }
 
     // This displays a plain-language message when a medication search fails.
