@@ -419,7 +419,7 @@
     // This submits one recognized RxNorm or NDC code per request to the NLM MedlinePlus Connect REST service.
     // It reads the returned medication article title, URL, and attribution; the student sees linked patient education under the medication.
     function lookupMedlinePlus(records) {
-      var rows = records.filter(isCurrentMedication).map(toMedicationRow);
+      var rows = mergeMedicationRows(records.filter(isCurrentMedication).map(toMedicationRow));
       var requests = [];
       var seen = {};
       rows.forEach(function (row, index) {
