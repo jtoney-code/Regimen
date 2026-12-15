@@ -10,7 +10,7 @@ A patient-facing SMART on FHIR app that helps patients reconcile medications & i
 | Item | Value |
 | --- | --- |
 | First URL to open | `https://jtoney-code.github.io/Regimen/` |
-| Sandbox |  (Words) |
+| Sandbox |  SMART Health IT R4 sandbox `(launch.smarthealthit.org)`. No launcher setup is needed: `launch.html` already contains the sandbox settings. |
 | Launch mode | (Words) |
 | Settings to enter | (Words) |
 
