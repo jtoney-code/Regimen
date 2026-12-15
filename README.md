@@ -2,6 +2,9 @@
 
 A patient-facing SMART on FHIR app that helps patients reconcile medications & improve health literacy. The patient signs in against the SMART Health IT R4 sandbox. The app builds an International Patient Summary from that record and can create a SMART Health Link for it.
 
+- App: https://jtoney-code.github.io/Regimen/
+- Repository: https://github.com/jtoney-code/Regimen
+
 ## Files
 
 | File | Purpose |
