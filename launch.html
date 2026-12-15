@@ -24,7 +24,7 @@
     // authorize() starts the existing SMART sign-in and requests read-only patient data.
     FHIR.oauth2.authorize({
       clientId: "my_web_app",
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read patient/MedicationStatement.read",
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read patient/MedicationStatement.read patient/Medication.read",
       redirectUri: "index.html",
       iss: sandboxIss
     }).catch(function (error) {
