@@ -5,6 +5,15 @@ A patient-facing SMART on FHIR app that helps patients reconcile medications & i
 - App: https://jtoney-code.github.io/Regimen/
 - Repository: https://github.com/jtoney-code/Regimen
 
+## Launch instructions
+
+| Item | Value |
+| --- | --- |
+| First URL to open | (Words) |
+| Sandbox |  `FHIR.oauth2.authorize()`. |
+| Launch mode | (Words) |
+| Settings to enter | (Words) |
+
 ## Files
 
 | File | Purpose |
