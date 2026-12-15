@@ -3,320 +3,480 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My summary | SMART Patient App</title>
+  <meta name="theme-color" content="#F8FAFC">
+  <title>Regimen | Your medications</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
+    :root {
+      color-scheme: light;
+      --page: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --ink: #172B3A;
+      --muted: #526575;
+      --teal: #0D9488;
+      --teal-dark: #0F766E;
+      --soft-teal: #F0FDFA;
+      --danger: #9F2929;
+      --shadow: 0 10px 28px rgba(15, 23, 42, .045);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: var(--teal-dark); text-underline-offset: 3px; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #5EEAD4; outline-offset: 3px; }
+    .shell { width: min(100% - 36px, 1080px); margin: 0 auto; padding: 42px 0 64px; }
+    .masthead { display: flex; align-items: center; gap: 13px; margin-bottom: 30px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px;
+      border-radius: 14px; background: var(--soft-teal); color: var(--teal-dark);
+    }
+    .brand-mark svg { width: 25px; height: 25px; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 2.65rem); line-height: 1.1; letter-spacing: -.045em; }
+    .eyebrow { margin: 5px 0 0; color: var(--muted); font-size: .95rem; }
+    .patient-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      padding: 22px 25px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; box-shadow: var(--shadow); margin-bottom: 34px;
+    }
+    .patient-label { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .avatar {
+      display: grid; place-items: center; flex: 0 0 46px; height: 46px;
+      border-radius: 50%; background: #CCFBF1; color: #115E59;
+    }
+    .avatar svg { width: 23px; height: 23px; }
+    .patient-kicker { margin: 0 0 2px; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .patient-name { margin: 0; font-size: 1.12rem; font-weight: 700; overflow-wrap: anywhere; }
+    .patient-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: .92rem; }
+    .patient-meta span { white-space: nowrap; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto;
+      padding: 7px 11px; border-radius: 999px; background: var(--soft-teal);
+      color: #115E59; font-size: .82rem; font-weight: 650;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+    h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.025em; }
+    .section-description { margin: 5px 0 0; color: var(--muted); font-size: .94rem; }
+    .count { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+    .medication-card { overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: #F8FAFC; }
+    th { padding: 14px 18px; color: #526575; font-size: .76rem; font-weight: 750; letter-spacing: .065em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 17px 18px; border-top: 1px solid var(--border); vertical-align: top; font-size: .94rem; }
+    td:first-child { min-width: 190px; }
+    .drug-name { display: block; font-weight: 700; color: var(--ink); }
+    .drug-detail { display: block; margin-top: 4px; color: var(--muted); font-size: .83rem; }
+    .cell-muted { color: var(--muted); }
+    .empty-state { padding: 48px 22px; text-align: center; }
+    .empty-icon { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 13px; border-radius: 16px; background: var(--soft-teal); color: var(--teal-dark); }
+    .empty-icon svg { width: 26px; height: 26px; }
+    .empty-state h3 { margin: 0; font-size: 1.05rem; }
+    .empty-state p { max-width: 470px; margin: 7px auto 0; color: var(--muted); }
+    .notice { margin: 15px 0 0; padding: 13px 15px; border: 1px solid #FECACA; border-radius: 12px; background: #FFF7F7; color: var(--danger); font-size: .92rem; }
+    .skeleton { position: relative; overflow: hidden; background: #E9EFF4; border-radius: 7px; }
+    .skeleton::after { position: absolute; inset: 0; content: ""; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: shimmer 1.35s infinite; }
+    .skeleton-line { height: 13px; width: 70%; margin: 7px 0; }
+    .skeleton-line.short { width: 42%; }
+    .skeleton-row td { height: 75px; }
+    @keyframes shimmer { 100% { transform: translateX(100%); } }
+    .footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 25px; color: var(--muted); font-size: .88rem; }
+    .footer p { margin: 0; }
+    .signed-out { padding: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; }
+    .signed-out p { color: var(--muted); }
+    .signed-out ul { display: flex; gap: 22px; padding-left: 19px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 28px, 1080px); padding-top: 28px; }
+      .patient-banner { align-items: flex-start; flex-direction: column; padding: 19px; gap: 14px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .table-wrap { overflow: visible; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+      tbody tr { padding: 9px 17px; border-top: 1px solid var(--border); }
+      tbody tr:first-child { border-top: 0; }
+      td { display: grid; grid-template-columns: minmax(105px, 38%) 1fr; gap: 12px; padding: 8px 0; border: 0; font-size: .91rem; }
+      td::before { content: attr(data-label); color: var(--muted); font-size: .78rem; font-weight: 700; }
+      td:first-child { min-width: 0; }
+      .footer { flex-direction: column; }
+      .signed-out ul { flex-direction: column; gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>My summary</h1>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg>
+      </div>
+      <div>
+        <h1>Regimen</h1>
+        <p class="eyebrow">A clear view of your current medications</p>
+      </div>
+    </header>
 
-    <section id="signed-out">
-      <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
+    <section id="signed-out" class="signed-out" aria-labelledby="welcome-title">
+      <h2 id="welcome-title">Welcome to Regimen</h2>
+      <p>Sign in securely through your patient portal to view the medication information shared by your care team.</p>
       <ul>
         <li><a href="./launch.html">Sign in</a></li>
         <li><a href="./health.html">Health check</a></li>
       </ul>
     </section>
 
-    <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
-
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
-
-      <section>
-        <h2>SMART Health Link</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
-        <p><button id="share" type="button">Create health link</button></p>
-        <p id="share-status" class="muted"></p>
-        <textarea id="share-link" hidden readonly></textarea>
-        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
+    <section id="record" hidden aria-label="Your patient regimen">
+      <section class="patient-banner" aria-label="Patient identity">
+        <div class="patient-label">
+          <div class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3"/></svg>
+          </div>
+          <div>
+            <p class="patient-kicker">Patient</p>
+            <p class="patient-name" id="patient-name">Loading patient…</p>
+            <div class="patient-meta">
+              <span id="patient-dob">Date of birth: loading</span>
+              <span id="patient-age">Age: loading</span>
+            </div>
+          </div>
+        </div>
+        <span class="status-pill"><span class="status-dot" aria-hidden="true"></span> Secure session</span>
       </section>
 
-      <p><a href="./" id="sign-out">Sign out</a></p>
-    </section>
+      <section aria-labelledby="medications-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="medications-title">Current Medications</h2>
+            <p class="section-description">Medication statements and active prescription orders in your patient record.</p>
+          </div>
+          <span class="count" id="medication-count" aria-live="polite">Loading medications…</span>
+        </div>
 
-    <p id="error" class="error" hidden></p>
+        <div class="medication-card">
+          <div id="medication-loading" class="table-wrap" aria-label="Loading medication information" aria-live="polite">
+            <table>
+              <thead><tr><th>Medication</th><th>Dosage instructions</th><th>Refills</th><th>Intent</th><th>Time period</th></tr></thead>
+              <tbody>
+                <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td></tr>
+                <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="medication-table" class="table-wrap" hidden>
+            <table>
+              <thead>
+                <tr><th scope="col">Medication</th><th scope="col">Dosage instructions</th><th scope="col">Refills allowed</th><th scope="col">Intent</th><th scope="col">Time period</th></tr>
+              </thead>
+              <tbody id="medication-rows"></tbody>
+            </table>
+          </div>
+          <div id="medication-empty" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3.5a5 5 0 0 0-7 7l7 7a5 5 0 0 0 7-7l-7-7Z"/><path d="m7 7 10 10"/></svg>
+            </div>
+            <h3>No current medications found</h3>
+            <p>The sandbox patient has no matching medications in the available medication records.</p>
+          </div>
+        </div>
+        <p id="medication-error" class="notice" role="alert" hidden></p>
+      </section>
+
+      <footer class="footer">
+        <p>Medication details reflect the information available in this patient record.</p>
+        <p><a href="./" id="sign-out">Sign out</a></p>
+      </footer>
+    </section>
   </main>
+
   <script>
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
-    var summary = null;
 
+    // This starts the existing SMART session, loads the authorized patient,
+    // and then requests only that patient's medication statement and prescription records.
     FHIR.oauth2.ready()
-      .then(loadSummary)
-      .then(showSummary)
+      .then(loadRegimen)
       .catch(function (error) {
-        if (cameBackFromAuth) showError(error);
+        if (cameBackFromAuth || sessionStorage.length > 0) showStartupError(error);
       });
 
-    document.getElementById("sign-out").addEventListener("click", function (event) {
-      event.preventDefault();
-      sessionStorage.clear();
-      location.href = "./";
-    });
-
-    document.getElementById("share").addEventListener("click", function () {
-      createHealthLink(summary).catch(function (error) {
-        document.getElementById("share-status").textContent = error.message || String(error);
-      });
-    });
-
-    // The sandbox does not implement Patient/$summary. These reads are the
-    // sections of an International Patient Summary, scoped to the signed-in patient.
-    function loadSummary(client) {
-      var id = client.patient.id;
-      return Promise.all([
-        client.patient.read(),
-        search(client, "Condition", id),
-        search(client, "AllergyIntolerance", id),
-        search(client, "MedicationRequest", id),
-        search(client, "Immunization", id),
-        search(client, "Observation", id)
-      ]).then(function (rows) {
-        summary = {
-          patient: rows[0],
-          problems: rows[1],
-          allergies: rows[2],
-          medications: rows[3],
-          immunizations: rows[4],
-          results: rows[5]
-        };
-        return summary;
+    var signOut = document.getElementById("sign-out");
+    if (signOut) {
+      signOut.addEventListener("click", function (event) {
+        event.preventDefault();
+        sessionStorage.clear();
+        location.href = "./";
       });
     }
 
-    function search(client, type, patientId) {
-      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
-        .then(function (bundle) {
-          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        })
-        .catch(function () { return []; });
-    }
-
-    function showSummary(data) {
+    // This reads Patient and requests MedicationStatement and MedicationRequest using
+    // client.patient.id; the student should see the patient identity and any current medications.
+    function loadRegimen(client) {
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
-      var patient = data.patient;
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate || "birth date not recorded",
-        formatAge(patient.birthDate)
-      ].join(" · ");
-      fillList("problems", data.problems, function (item) { return codeText(item.code); });
-      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", data.medications, medicationName);
-      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
-      fillList("results", data.results, resultLine);
+      var patientId = client.patient.id;
+      if (!patientId) throw new Error("The signed-in session did not provide a patient ID.");
+      return Promise.all([
+        client.patient.read(),
+        requestMedicationRecords(client, "MedicationStatement", patientId),
+        requestMedicationRecords(client, "MedicationRequest", patientId)
+      ]).then(function (results) {
+        showPatient(results[0]);
+        var statementResult = results[1];
+        var requestResult = results[2];
+        var records = statementResult.items.concat(requestResult.items);
+        showMedications(records);
+        var errors = [];
+        if (statementResult.error) errors.push("Medication statements could not be loaded.");
+        if (requestResult.error) errors.push("Prescription orders could not be loaded.");
+        if (errors.length) showMedicationError(errors.join(" ") + " Other available information is still shown.");
+      }).catch(function (error) {
+        showStartupError(error);
+        throw error;
+      });
     }
 
-    function fillList(id, items, label) {
-      var list = document.getElementById(id);
-      list.textContent = "";
-      if (!items.length) {
-        var empty = document.createElement("li");
-        empty.textContent = "None recorded";
-        list.appendChild(empty);
+    // This requests one medication resource type for the authorized patient only.
+    // It reads the returned Bundle entries; the student should see the matching records or a clear error.
+    function requestMedicationRecords(client, resourceType, patientId) {
+      var query = resourceType + "?patient=" + encodeURIComponent(patientId) + "&_count=100";
+      return client.request(query).then(function (bundle) {
+        var items = ((bundle && bundle.entry) || [])
+          .map(function (entry) { return entry && entry.resource; })
+          .filter(function (resource) { return resource && resource.resourceType === resourceType; });
+        return { items: items, error: null };
+      }).catch(function (error) {
+        return { items: [], error: error };
+      });
+    }
+
+    // This reads the authorized Patient's name and birthDate fields.
+    // The student should see the name, formatted date of birth, and calculated age in the identity banner.
+    function showPatient(patient) {
+      document.getElementById("patient-name").textContent = formatPatientName(patient);
+      document.getElementById("patient-dob").textContent = "DOB: " + formatDate(patient.birthDate);
+      document.getElementById("patient-age").textContent = "Age: " + calculateAge(patient.birthDate);
+    }
+
+    // This safely reads the Patient.name list and its optional text, given, and family fields.
+    // The student should see a usable name even when one or more FHIR name fields are absent.
+    function formatPatientName(patient) {
+      var names = Array.isArray(patient && patient.name) ? patient.name : [];
+      var chosen = names.filter(function (name) { return name && name.use === "official"; })[0]
+        || names.filter(Boolean)[0];
+      if (!chosen) return "Name not recorded";
+      if (typeof chosen.text === "string" && chosen.text.trim()) return chosen.text.trim();
+      var given = Array.isArray(chosen.given) ? chosen.given.filter(function (part) { return typeof part === "string"; }).join(" ") : "";
+      return (given + " " + (chosen.family || "")).trim() || "Name not recorded";
+    }
+
+    // This formats Patient.birthDate as MM-DD-YYYY.
+    // The student should see "Not recorded" if the FHIR date is absent or invalid.
+    function formatDate(value) {
+      if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "Not recorded";
+      var parts = value.split("-");
+      return parts[1] + "-" + parts[2] + "-" + parts[0];
+    }
+
+    // This calculates age from Patient.birthDate without assuming the birthday has passed this year.
+    // The student should see an age in years or "Not recorded" when the date is unavailable.
+    function calculateAge(value) {
+      if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "Not recorded";
+      var birth = new Date(value + "T00:00:00");
+      if (Number.isNaN(birth.getTime())) return "Not recorded";
+      var today = new Date();
+      var age = today.getFullYear() - birth.getFullYear();
+      if (today.getMonth() < birth.getMonth()
+        || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age -= 1;
+      return age >= 0 ? String(age) : "Not recorded";
+    }
+
+    // This turns active MedicationStatement and MedicationRequest resources into display rows.
+    // It reads medication, dosage, refill, intent, and period fields; the student should see one row per medication.
+    function showMedications(resources) {
+      var rows = resources.filter(isCurrentMedication).map(toMedicationRow);
+      var merged = mergeMedicationRows(rows);
+      document.getElementById("medication-loading").hidden = true;
+      document.getElementById("medication-count").textContent = merged.length + (merged.length === 1 ? " medication" : " medications");
+      if (!merged.length) {
+        document.getElementById("medication-empty").hidden = false;
         return;
       }
-      items.forEach(function (item) {
-        var li = document.createElement("li");
-        li.textContent = label(item) || "Unnamed";
-        list.appendChild(li);
+      var body = document.getElementById("medication-rows");
+      body.textContent = "";
+      merged.forEach(function (item) {
+        var tr = document.createElement("tr");
+        addCell(tr, "Medication", item.name, "drug-name");
+        addCell(tr, "Dosage instructions", item.dosage);
+        addCell(tr, "Refills allowed", item.refills);
+        addCell(tr, "Intent", item.intent);
+        addCell(tr, "Time period", item.period);
+        body.appendChild(tr);
       });
+      document.getElementById("medication-table").hidden = false;
     }
 
-    // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
-    // then put that short manifest URL in the link. Spec:
-    // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
-    async function createHealthLink(data) {
-      var status = document.getElementById("share-status");
-      status.textContent = "Encrypting the summary…";
-      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
-      var bundle = ipsBundle(data);
-      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
-      var key = base64url(keyBytes);
-      var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
-        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
-        .encrypt(keyBytes);
-
-      status.textContent = "Hosting the encrypted file…";
-      var created = await fetch("https://api.vaxx.link/api/shl", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: "{}"
-      });
-      if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
-      var shl = await created.json();
-      var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
-        method: "POST",
-        headers: {
-          "content-type": "application/fhir+json",
-          authorization: "Bearer " + shl.managementToken
-        },
-        body: token
-      });
-      if (!uploaded.ok) throw new Error("Could not host the encrypted summary (" + uploaded.status + ").");
-
-      var payload = {
-        url: "https://api.vaxx.link/api/shl/" + shl.id,
-        key: key,
-        label: "International Patient Summary"
-      };
-      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
-      var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
-
-      var box = document.getElementById("share-link");
-      box.hidden = false;
-      box.value = viewer;
-      await drawQr(viewer);
-      status.textContent = "Scan this code, or copy the link.";
+    // This includes active medication statements and active medication requests only.
+    // It reads each resource's status field; the student should not see stopped or cancelled medication records.
+    function isCurrentMedication(resource) {
+      return resource && resource.status === "active"
+        && (resource.resourceType === "MedicationStatement" || resource.resourceType === "MedicationRequest");
     }
 
-    function drawQr(text) {
-      var holder = document.getElementById("qr");
-      holder.style.display = "block";
-      holder.textContent = "";
-      new QRCode(holder, {
-        text: text,
-        width: 240,
-        height: 240,
-        correctLevel: QRCode.CorrectLevel.L
-      });
-    }
-
-    function ipsBundle(data) {
-      var patient = data.patient;
-      var entries = [entry(patient)];
-      var problems = data.problems.map(entry);
-      var allergies = data.allergies.map(entry);
-      var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
-      var results = data.results.map(entry);
-      entries = entries.concat(problems, allergies, medications, immunizations, results);
-
-      var composition = {
-        resourceType: "Composition",
-        status: "final",
-        type: loinc("60591-5", "Patient summary Document"),
-        subject: { reference: "urn:uuid:" + patient.id },
-        date: new Date().toISOString(),
-        title: "International Patient Summary",
-        author: [{ display: "SMART Patient App" }],
-        section: [
-          section("Problems", "11450-4", problems),
-          section("Allergies and intolerances", "48765-2", allergies),
-          section("Medications", "10160-0", medications),
-          section("Immunizations", "11369-6", immunizations),
-          section("Results", "30954-2", results)
-        ]
-      };
-      entries.unshift(entry(composition));
-
-      return {
-        resourceType: "Bundle",
-        type: "document",
-        timestamp: new Date().toISOString(),
-        entry: entries
-      };
-    }
-
-    function entry(resource) {
-      if (!resource.id) resource.id = crypto.randomUUID();
-      return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
-    }
-
-    function section(title, code, entries) {
-      var section = { title: title, code: loinc(code, title) };
-      if (entries.length) {
-        section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
+    // This reads medicationCodeableConcept or medicationReference, dosageInstruction/dosage,
+    // dispenseRequest.numberOfRepeatsAllowed, intent, and effective/validity dates.
+    // The student should see "Not recorded" for any field missing from the FHIR resource.
+    function toMedicationRow(resource) {
+      var isRequest = resource.resourceType === "MedicationRequest";
+      var medication = resource.medicationCodeableConcept;
+      var reference = resource.medicationReference;
+      var name = codeText(medication) || (reference && reference.display) || "Medication name not recorded";
+      var dosage = "Not recorded";
+      if (isRequest) {
+        var instruction = Array.isArray(resource.dosageInstruction) ? resource.dosageInstruction[0] : null;
+        if (instruction && instruction.text) dosage = instruction.text;
+        else if (instruction && Array.isArray(instruction.doseAndRate) && instruction.doseAndRate[0]) {
+          var dose = instruction.doseAndRate[0].doseQuantity;
+          if (dose && dose.value != null) dosage = dose.value + (dose.unit ? " " + dose.unit : "");
+        }
       } else {
-        section.emptyReason = { text: "No information available" };
+        var statementDosage = Array.isArray(resource.dosage) ? resource.dosage[0] : null;
+        if (statementDosage && statementDosage.text) dosage = statementDosage.text;
+        else if (statementDosage && statementDosage.dose && statementDosage.dose.value != null) {
+          dosage = statementDosage.dose.value + (statementDosage.dose.unit ? " " + statementDosage.dose.unit : "");
+        }
       }
-      return section;
-    }
-
-    function loinc(code, display) {
-      return { coding: [{ system: "http://loinc.org", code: code, display: display }] };
-    }
-
-    function codeText(codeable) {
-      if (!codeable) return "";
-      if (codeable.text) return codeable.text;
-      var coding = (codeable.coding || [])[0];
-      return (coding && (coding.display || coding.code)) || "";
-    }
-
-    function medicationName(resource) {
-      return codeText(resource.medicationCodeableConcept)
-        || (resource.medicationReference && resource.medicationReference.display)
-        || "Medication";
-    }
-
-    function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
-      if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
+      var repeats = isRequest && resource.dispenseRequest
+        ? resource.dispenseRequest.numberOfRepeatsAllowed : null;
+      var period = "Not recorded";
+      if (isRequest && resource.dispenseRequest && resource.dispenseRequest.validityPeriod) {
+        period = formatPeriod(resource.dispenseRequest.validityPeriod);
+      } else if (!isRequest && resource.effectivePeriod) {
+        period = formatPeriod(resource.effectivePeriod);
+      } else if (!isRequest && resource.effectiveDateTime) {
+        period = formatDateTime(resource.effectiveDateTime);
+      } else if (isRequest && resource.authoredOn) {
+        period = "Ordered " + formatDateTime(resource.authoredOn);
       }
-      if (resource.valueString) return name + ": " + resource.valueString;
-      return name;
+      return {
+        key: medicationKey(resource, name),
+        name: name,
+        dosage: dosage,
+        refills: repeats == null ? "Not recorded" : String(repeats),
+        intent: isRequest ? (resource.intent || "Not recorded") : "Reported medication",
+        period: period,
+        source: isRequest ? "request" : "statement"
+      };
     }
 
-    function formatName(patient) {
-      var names = Array.isArray(patient.name) ? patient.name : [];
-      var name = names.filter(function (item) { return item.use === "official"; })[0] || names[0];
-      if (!name) return "Name not recorded";
-      if (name.text) return name.text;
-      var given = Array.isArray(name.given) ? name.given.join(" ") : "";
-      return (given + " " + (name.family || "")).trim() || "Name not recorded";
+    // This combines a statement and prescription for the same coded medication when possible.
+    // It keeps the more complete dosage and prescription details; the student should see less duplicated medication rows.
+    function mergeMedicationRows(rows) {
+      var output = [];
+      rows.forEach(function (row) {
+        var existing = output.filter(function (item) { return item.key === row.key; })[0];
+        if (!existing) {
+          output.push(row);
+          return;
+        }
+        if (row.source === "request") {
+          if (row.dosage !== "Not recorded") existing.dosage = row.dosage;
+          existing.refills = row.refills;
+          existing.intent = row.intent;
+          if (row.period !== "Not recorded") existing.period = row.period;
+        } else {
+          if (existing.dosage === "Not recorded" && row.dosage !== "Not recorded") existing.dosage = row.dosage;
+          if (existing.period === "Not recorded" && row.period !== "Not recorded") existing.period = row.period;
+        }
+      });
+      return output;
     }
 
-    function formatAge(birthDate) {
-      if (!birthDate) return "age not recorded";
-      var parts = birthDate.split("-");
-      var year = Number(parts[0]);
-      var month = Number(parts[1] || 1) - 1;
-      var day = Number(parts[2] || 1);
-      var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
-      return age + " years";
+    // This creates a stable comparison key from a medication code or its display name.
+    // The student should see matching statements and requests combined into one medication row.
+    function medicationKey(resource, name) {
+      var coding = resource.medicationCodeableConcept && resource.medicationCodeableConcept.coding;
+      if (Array.isArray(coding) && coding.length) {
+        var first = coding.filter(Boolean)[0];
+        if (first) return (first.system || "") + "|" + (first.code || first.display || name).toLowerCase();
+      }
+      return name.trim().toLowerCase();
     }
 
-    function base64url(value) {
-      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
-      var binary = "";
-      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
-      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+    // This reads a CodeableConcept text or coding display/code to name the medication.
+    // The student should see the most descriptive medication name supplied by FHIR.
+    function codeText(concept) {
+      if (!concept) return "";
+      if (typeof concept.text === "string" && concept.text.trim()) return concept.text.trim();
+      var coding = Array.isArray(concept.coding) ? concept.coding.filter(Boolean) : [];
+      return coding.length ? (coding[0].display || coding[0].code || "") : "";
     }
 
-    function showError(error) {
-      var node = document.getElementById("error");
+    // This formats FHIR Period start and end dates.
+    // The student should see both dates, a single available date, or "Not recorded".
+    function formatPeriod(period) {
+      var start = period && period.start ? formatDateTime(period.start) : "";
+      var end = period && period.end ? formatDateTime(period.end) : "";
+      if (start && end) return start + " – " + end;
+      if (start) return "From " + start;
+      if (end) return "Until " + end;
+      return "Not recorded";
+    }
+
+    // This formats an FHIR date or dateTime for the medication period display.
+    // The student should see a readable date instead of the raw timestamp.
+    function formatDateTime(value) {
+      if (!value) return "Not recorded";
+      var datePart = String(value).slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return "Not recorded";
+      return formatDate(datePart);
+    }
+
+    // This adds a safely escaped text cell with a visible mobile label.
+    // The student should see the field name and its value on desktop and phone screens.
+    function addCell(row, label, value, className) {
+      var cell = document.createElement("td");
+      cell.setAttribute("data-label", label);
+      var span = document.createElement("span");
+      span.textContent = value == null || value === "" ? "Not recorded" : String(value);
+      if (className) span.className = className;
+      cell.appendChild(span);
+      row.appendChild(cell);
+    }
+
+    // This displays a plain-language message when a medication search fails.
+    // It leaves the patient identity visible and explains that some medication information is unavailable.
+    function showMedicationError(message) {
+      var node = document.getElementById("medication-error");
       node.hidden = false;
-      node.textContent = (error && error.message) || String(error);
+      node.textContent = message;
+    }
+
+    // This displays a sign-in or Patient-read error without leaving the page blank.
+    // It keeps the signed-in view visible when possible and tells the student what failed.
+    function showStartupError(error) {
+      var message = error && error.message ? error.message : "An unexpected sign-in or patient record error occurred.";
+      var signedOut = document.getElementById("signed-out");
+      var record = document.getElementById("record");
+      if (record && !record.hidden) {
+        document.getElementById("medication-loading").hidden = true;
+        document.getElementById("medication-count").textContent = "Unavailable";
+        showMedicationError("We couldn't load the patient record. " + message);
+      } else {
+        signedOut.hidden = false;
+        var note = document.createElement("p");
+        note.setAttribute("role", "alert");
+        note.textContent = "We couldn't open the patient session. Please sign in again. " + message;
+        signedOut.appendChild(note);
+      }
     }
   </script>
 </body>
