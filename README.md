@@ -5,8 +5,7 @@ A patient-facing SMART on FHIR app that helps patients reconcile medications & i
 - App: https://jtoney-code.github.io/Regimen/
 - Repository: https://github.com/jtoney-code/Regimen
 
-## Launch instructions
-
+## Launch instructions 
 | Item | Value |
 | --- | --- |
 | First URL to open | `https://jtoney-code.github.io/Regimen/` |
@@ -22,6 +21,12 @@ Steps:
 5. Try following a health education link: In the **Current Medications** chart, find & select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus educational material related to that specific medication / medication type.
 6. Return to main **Regimen** page in original tab.
 7. At the bottom of the record, select **Create SMART Health Link** and scan the QR code with a phone.
+
+## Requirement 1: Working app & clear purpose
+---
+**Who it is for:**
+
+
 
 ## Files
 
