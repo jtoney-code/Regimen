@@ -44,6 +44,11 @@ The starter app was a patient standalone app that showed the signed-in patient's
 ---
 **Sandbox:** 
 
+**FHIR resources the app requests:**
+| Resource | Requests | Used for | 
+| --- | --- | --- |
+| Patient | (Words) | (Words) |
+
 
 ## Files
 
