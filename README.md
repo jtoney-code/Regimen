@@ -48,7 +48,12 @@ The starter app was a patient standalone app that showed the signed-in patient's
 | Resource | Requests | Used for | 
 | --- | --- | --- |
 | Patient | (Words) | (Words) |
-
+| MedicationStatement | (Words) | (Words) |
+| MedicationRequest | (Words) | (Words) |
+| Condition | (Words) | (Words) |
+| AllergyIntolerance | (Words) | (Words) |
+| Immunization | (Words) | (Words) |
+| Observation | (Words) | (Words) |
 
 ## Files
 
