@@ -42,7 +42,7 @@ The starter app was a patient standalone app that showed the signed-in patient's
 
 ## Requirement 2: FHIR data retrieval & use
 ---
-**Sandbox:** 
+**Sandbox:** `https://launch.smarthealthit.org/v/r4/sim/…/fhir` (FHIR R4, synthetic data).
 
 **FHIR resources the app requests:**
 | Resource | Requests | Used for | 
