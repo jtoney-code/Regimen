@@ -47,13 +47,16 @@ The starter app was a patient standalone app that showed the signed-in patient's
 **FHIR resources the app requests:**
 | Resource | Requests | Used for | 
 | --- | --- | --- |
-| Patient | (Words) | (Words) |
-| MedicationStatement | (Words) | (Words) |
-| MedicationRequest | (Words) | (Words) |
-| Condition | (Words) | (Words) |
-| AllergyIntolerance | (Words) | (Words) |
-| Immunization | (Words) | (Words) |
-| Observation | (Words) | (Words) |
+| Patient | `client.patient.read()` | Identifying patient & record header |
+| MedicationStatement | `requestMedicationRecords(client, "MedicationStatement", patientId)` | (Words) |
+| MedicationRequest | `requestMedicationRecords(client, "MedicationRequest", patientId)` | (Words) |
+| Condition | 'requestIPSRecords(client, "Condition", patientId)' | (Words) |
+| AllergyIntolerance | `requestIPSRecords(client, "AllergyIntolerance", patientId)` | (Words) |
+| Immunization | `requestIPSRecords(client, "Immunization", patientId)` | (Words) |
+| Observation | `requestIPSRecords(client, "Observation", patientId)` | (Words) |
+
+
+
 
 ## Files
 
