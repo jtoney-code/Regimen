@@ -55,7 +55,8 @@ The starter app was a patient standalone app that showed the signed-in patient's
 | Immunization | `requestIPSRecords(client, "Immunization", patientId)` | Displays patient's recorded vaccination event in IPS |
 | Observation | `requestIPSRecords(client, "Observation", patientId)` | Displays patient's reported observations - measurements, assertions & findings - in the IPS |
 
-**How the resources relate:**
+**How the resources relate:** **Patient** resource identifies the patient whose information is being requested, so it applies to all other FHIR resources requested in the app. **Condition,** **AllergyIntolerance,** **Immunization,** & **Observation** are all resources included in the IPS to build a more complete patient profile, and **MedicationStatement** & **MedicationRequest** both inform IPS's "Medication" section, where all medications patient is reported to be taking now, took in the past, or plans to take in the future. 
+As Regimen is a medication reconciliation app, **MedicationStatement** & **MedicationRequest**
 
 
 
