@@ -58,18 +58,25 @@ The starter app was a patient standalone app that showed the signed-in patient's
 **How the resources relate:** **Patient** resource identifies the patient whose information is being requested, so it applies to all other FHIR resources requested in the app. **Condition,** **AllergyIntolerance,** **Immunization,** & **Observation** are all resources included in the IPS to build a more complete patient profile, and **MedicationStatement** & **MedicationRequest** both inform IPS's "Medication" section, where all medications patient is reported to be taking now, took in the past, or plans to take in the future. 
 As Regimen is a medication reconciliation app, **MedicationStatement** & **MedicationRequest**
 
-## Requirement 3: Explain SMART on FHIR workflow and settings
+## Requirement 3: SMART workflow and settings
 ---
 | Component | In this app |
 | --- | --- |
 | Launch type | `Standalone` started by the user opening `launch.html`. The sandbox launch type is `3` (patient standalone), encoded in the `launchOptions` list |
-| FHIR server base URL `(iss)` | (Words) |
+| FHIR server base URL `(iss)` | `sandboxISS`, built as `"https://launch.smarthealthit.org/v/r4/sim/"` |
 | Client ID | (Words) |
 | Scopes | (Words) |
 | Starting authorization `FHIR.oauth2.authorize()` | (Words) |
 | Completing authorization `FHIR.oauth2.ready()` | (Words) |
 
+## Requirement 4: Accurate and understandable information
+---
 
+## Requirement 5: Responsible development
+---
+
+## Requirement 6: "Kill and Clipboard" feature
+---
 
 ## Files
 
