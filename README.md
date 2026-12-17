@@ -62,7 +62,7 @@ As Regimen is a medication reconciliation app, **MedicationStatement** & **Medic
 ---
 | Component | In this app |
 | --- | --- |
-| Launch type | `Standalone` started by the user opening `launch.html`. The sandbox launch type is `3` (patient standalone) |
+| Launch type | `Standalone` started by the user opening `launch.html`. The sandbox launch type is `3` (patient standalone), encoded in the `launchOptions` list |
 | FHIR server base URL `(iss)` | (Words) |
 | Client ID | (Words) |
 | Scopes | (Words) |
