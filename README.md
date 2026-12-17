@@ -49,7 +49,7 @@ The starter app was a patient standalone app that showed the signed-in patient's
 | --- | --- | --- |
 | Patient | `client.patient.read()` | Identifying the patient & displaying their information in the record header |
 | MedicationStatement | `requestMedicationRecords(client, "MedicationStatement", patientId)` | Displays what medications patient is reported to be taking now, took in the past, or plans to take in the future, medication dosage instructions & the time period medication was or is being taken |
-| MedicationRequest | `requestMedicationRecords(client, "MedicationRequest", patientId)` | Displays what medications were ordered for the patient, indicates medication lifecycle & type (`active,` `completed,` `on hold,` `cancelled,` `draft` / `proposal,` `plan,` `order`) |
+| MedicationRequest | `requestMedicationRecords(client, "MedicationRequest", patientId)` | Displays what medications were ordered for the patient, indicates medication status & type (`active,` `completed,` `on hold,` `cancelled,` `draft` / `proposal,` `plan,` `order`, etc.) |
 | Condition | `requestIPSRecords(client, "Condition", patientId)` | Displays patient's reported conditions in the IPS |
 | AllergyIntolerance | `requestIPSRecords(client, "AllergyIntolerance", patientId)` | Displays patient's reported allergies, intolerances, or "no known allergy" in the IPS |
 | Immunization | `requestIPSRecords(client, "Immunization", patientId)` | Displays patient's recorded vaccination event in IPS |
