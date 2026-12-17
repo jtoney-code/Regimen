@@ -406,13 +406,17 @@
       });
     }
 
-    // This gives a readable medication label for the IPS section without changing the main medication chart.
-    // It reads medicationCodeableConcept or medicationReference.display; the student sees medication names in the summary.
+    // This gives a readable medication label and its FHIR status for the IPS section.
+    // It reads medicationCodeableConcept or medicationReference.display plus status; missing status is shown as "unknown".
     function medicationSummaryLabel(resource) {
-      return codeText(resource.medicationCodeableConcept)
+      var name = codeText(resource.medicationCodeableConcept)
         || (resource.resolvedMedication && codeText(resource.resolvedMedication.code))
         || (resource.medicationReference && resource.medicationReference.display)
         || "Medication";
+      var status = typeof resource.status === "string" && resource.status.trim()
+        ? resource.status.trim()
+        : "unknown";
+      return name + " — Status: " + status;
     }
 
     // This builds an encrypted SMART Health Link and displays a QR code for the resulting viewer URL.
