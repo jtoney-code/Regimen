@@ -45,16 +45,17 @@ The starter app was a patient standalone app that showed the signed-in patient's
 **Sandbox:** `https://launch.smarthealthit.org/v/r4/sim/…/fhir` (FHIR R4, synthetic data).
 
 **FHIR resources the app requests:**
-| Resource | Requests | Used for | 
+| FHIR Resource | Code that requests the data | How app uses the resource | 
 | --- | --- | --- |
-| Patient | `client.patient.read()` | Identifying patient & record header |
-| MedicationStatement | `requestMedicationRecords(client, "MedicationStatement", patientId)` | (Words) |
-| MedicationRequest | `requestMedicationRecords(client, "MedicationRequest", patientId)` | (Words) |
-| Condition | `requestIPSRecords(client, "Condition", patientId)` | (Words) |
-| AllergyIntolerance | `requestIPSRecords(client, "AllergyIntolerance", patientId)` | (Words) |
-| Immunization | `requestIPSRecords(client, "Immunization", patientId)` | (Words) |
-| Observation | `requestIPSRecords(client, "Observation", patientId)` | (Words) |
+| Patient | `client.patient.read()` | Identifying the patient & displaying their information in the record header |
+| MedicationStatement | `requestMedicationRecords(client, "MedicationStatement", patientId)` | Displays what medications patient is reported to be taking now, took in the past, or plans to take in the future, medication dosage instructions & the time period medication was or is being taken |
+| MedicationRequest | `requestMedicationRecords(client, "MedicationRequest", patientId)` | Displays what medications were ordered for the patient, indicates medication lifecycle & type (`active,` `completed,` `on hold,` `cancelled,` `draft` / `proposal,` `plan,` `order`) |
+| Condition | `requestIPSRecords(client, "Condition", patientId)` | Displays patient's reported conditions in the IPS |
+| AllergyIntolerance | `requestIPSRecords(client, "AllergyIntolerance", patientId)` | Displays patient's reported allergies, intolerances, or "no known allergy" in the IPS |
+| Immunization | `requestIPSRecords(client, "Immunization", patientId)` | Displays patient's recorded vaccination event in IPS |
+| Observation | `requestIPSRecords(client, "Observation", patientId)` | Displays patient's reported observations - measurements, assertions & findings - in the IPS |
 
+**How the resources relate:**
 
 
 
