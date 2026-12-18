@@ -63,7 +63,7 @@ As Regimen is a medication reconciliation app, **MedicationStatement** & **Medic
 | Component | In this app |
 | --- | --- |
 | Launch type | `Standalone` started by the user opening `launch.html`. The sandbox launch type is `3` (patient standalone), encoded in the `launchOptions` list |
-| FHIR server base URL `(iss)` | `sandboxISS`, built as `"https://launch.smarthealthit.org/v/r4/sim/"` |
+| FHIR server base URL `(iss)` | `sandboxISS`, built as `"https://launch.smarthealthit.org/v/r4/sim/{encoded launchOptions}/fhir"`. `authorize()` requests the discovery document `{iss}/.well-known/smart-configuration` to find the authorization and token endpoints |
 | Client ID | (Words) |
 | Scopes | (Words) |
 | Starting authorization `FHIR.oauth2.authorize()` | (Words) |
