@@ -76,8 +76,8 @@ Loaded from jsDelivr in both `launch.html` and `index.html`
 ## Requirement 4: Accurate and understandable information
 ---
 Regimen intends to present information to its intended user accurately & understandably. Here is how the app reacts when information is missing or unavailable, and limitations in what the app displays:
-- Empty searches show **Not available**; failed requests show **Could not retrieve**. Partial results remain visible with warnings.
-- App displays a warning identifiying each missing scope permission, such as "patient/Observation.read was not granted" & can distinguish `HTTP 403` failures from other HTTP failures.
+- Empty searches show **Not available**; failed requests show **Could not retrieve**. Partial results remain visible with warnings. Loading, empty & error states are displayed as separate messages in "Recent results" section & each state tells the patient what is happening without making missing data look like a retrieval failure (**"Loading your observations..."**, **"The sandbox patient has no matching observations"**, **"Results could not be retrieved"**, etc.)
+- App displays a warning identifying each missing scope permission, such as "patient/Observation.read was not granted" & can distinguish `HTTP 403` failures from other HTTP failures.
 - 
 
 ## Requirement 5: Responsible development
