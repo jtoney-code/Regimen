@@ -61,6 +61,8 @@ As Regimen is a medication reconciliation app, **MedicationStatement** & **Medic
 
 ## Requirement 3: SMART workflow and settings
 ---
+Library: SMART on FHIR JavaScript Client Library (fhirclient), version 3.0.1.
+Loaded from jsDelivr in both `launch.html` and `index.html`
 | Component | In this app |
 | --- | --- |
 | Launch type | `Standalone` started by the user opening `launch.html`. The sandbox launch type is `3` (patient standalone), encoded in the `launchOptions` list |
