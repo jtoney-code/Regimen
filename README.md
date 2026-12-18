@@ -68,7 +68,7 @@ As Regimen is a medication reconciliation app, **MedicationStatement** & **Medic
 | Client ID | `my_web_app` identifies client app to the authorization server. **Client ID** identifies which app is making the request - Regimen, a public app - while a **client secret** proves that a confidential app is who it claims to be. An **access token** actually grants permission to call the FHIR API. |
 | Scopes | `openid fhirUser` returns an ID token naming the signed-in user. `patient/Patient.read`, `patient/AllergyIntolerance.read`, `patient/Condition.read`, `patient/MedicationRequest.read`, `patient/Immunization.read`, `patient/Observation.read`, `patient/MedicationStatement.read`, `patient/Medication.read` allow the patient to read specified resources in their Current Medication chart and IPS statement. Scopes are all read-only. FHIR server may grant fewer scopes than requested; app verifies scopes granted immediately after `FHIR.oauth.ready()` and before `loadRegimen()`. App displays a warning identifiying each missing permission, such as "patient/Observation.read was not granted" & can distinguish `HTTP 403` failures from other HTTP failures. |
 | Redirect URI | Browser returns to `index.html` after authorization, resolved by the library to `https://jtoney-code.github.io/Regimen/index.html`. This URL must match the registered configuration so codes are only directed to the Regimen app. |
-| Starting authorization `FHIR.oauth2.authorize()` | (Words) |
+| Starting authorization `FHIR.oauth2.authorize()` | Code starting authorization is `launch.html` calling `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })` |
 | Completing authorization `FHIR.oauth2.ready()` | (Words) |
 
 ## Requirement 4: Accurate and understandable information
