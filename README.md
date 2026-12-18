@@ -78,7 +78,7 @@ Loaded from jsDelivr in both `launch.html` and `index.html`
 Regimen intends to present information to its intended user accurately & understandably. Here is how the app reacts when information is missing or unavailable, and limitations in what the app displays:
 - Empty searches show **Not available**; failed requests show **Could not retrieve**. Partial results remain visible with warnings. Loading, empty & error states are displayed as separate messages in "Recent results" section & each state tells the patient what is happening without making missing data look like a retrieval failure (**"Loading your observations..."**, **"The sandbox patient has no matching observations"**, **"Results could not be retrieved"**, etc.)
 - App displays a warning identifying each missing scope permission, such as "patient/Observation.read was not granted" & can distinguish `HTTP 403` failures from other HTTP failures.
-- 
+- The initial request still asks for up to 100 records per page, but Regimen now follows subsequent pages. If a later page fails, it preserves the records already retrieved and warns that the "**Results may be incomplete.**"
 
 ## Requirement 5: Responsible development
 ---
