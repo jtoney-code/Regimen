@@ -77,6 +77,8 @@ Loaded from jsDelivr in both `launch.html` and `index.html`
 ---
 Regimen intends to present information to its intended user accurately & understandably. Here is how the app reacts when information is missing or unavailable, and limitations in what the app displays:
 - Empty searches show **Not available**; failed requests show **Could not retrieve**. Partial results remain visible with warnings.
+- App displays a warning identifiying each missing scope permission, such as "patient/Observation.read was not granted" & can distinguish `HTTP 403` failures from other HTTP failures.
+- 
 
 ## Requirement 5: Responsible development
 ---
