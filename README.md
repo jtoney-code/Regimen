@@ -66,7 +66,8 @@ As Regimen is a medication reconciliation app, **MedicationStatement** & **Medic
 | Launch type | `Standalone` started by the user opening `launch.html`. The sandbox launch type is `3` (patient standalone), encoded in the `launchOptions` list |
 | FHIR server base URL `(iss)` | `sandboxISS`, built as `"https://launch.smarthealthit.org/v/r4/sim/{encoded launchOptions}/fhir"`. `authorize()` requests the discovery document `{iss}/.well-known/smart-configuration` to find the authorization and token endpoints |
 | Client ID | `my_web_app` identifies client app to the authorization server. **Client ID** identifies which app is making the request - Regimen, a public app - while a **client secret** proves that a confidential app is who it claims to be. An **access token** actually grants permission to call the FHIR API. |
-| Scopes | `openid fhirUser` returns an ID token naming the signed-in user. `patient/Patient.read`, `patient/AllergyIntolerance.read`, `patient/Condition.read`, `patient/MedicationRequest.read`, `patient/Immunization.read`, `patient/Observation.read`, `patient/MedicationStatement.read`, `patient/Medication.read` |
+| Scopes | `openid fhirUser` returns an ID token naming the signed-in user. `patient/Patient.read`, `patient/AllergyIntolerance.read`, `patient/Condition.read`, `patient/MedicationRequest.read`, `patient/Immunization.read`, `patient/Observation.read`, `patient/MedicationStatement.read`, `patient/Medication.read` allow the patient to read specified resources in their Current Medication chart and IPS statement. Scopes are all read-only, no resources are created, updated, or deleted. FHIR server may grant fewer scopes than requested; requests outside the granted scopes |
+| Redirect URI | (Words) |
 | Starting authorization `FHIR.oauth2.authorize()` | (Words) |
 | Completing authorization `FHIR.oauth2.ready()` | (Words) |
 
