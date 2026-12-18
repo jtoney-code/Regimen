@@ -470,7 +470,7 @@
       fillIPSList("ips-problems", data.problems, function (item) { return conditionLine(item); }, data.errors && data.errors.problems);
       fillIPSList("ips-allergies", data.allergies, function (item) { return allergyLine(item); }, data.errors && data.errors.allergies);
       fillIPSList("ips-medications", data.medications, medicationSummaryLabel,
-        data.errors && data.errors.medicationStatements && data.errors.medicationRequests);
+        data.errors && (data.errors.medicationStatements || data.errors.medicationRequests));
       fillIPSList("ips-immunizations", data.immunizations, function (item) { return immunizationLine(item); }, data.errors && data.errors.immunizations);
       fillIPSList("ips-results", data.results, resultLine, data.errors && data.errors.results);
       var total = data.problems.length + data.allergies.length + data.medications.length
@@ -885,14 +885,15 @@
       }
       var body = document.getElementById("medication-rows");
       body.textContent = "";
-      var activeEducationIndex = 0;
+      var activeEducationRows = mergeMedicationRows(resources.filter(isCurrentMedication).map(toMedicationRow));
       merged.forEach(function (item) {
         var tr = document.createElement("tr");
         var medicationCell = addCell(tr, "Medication", item.name, "drug-name");
         var educationStatus = document.createElement("span");
         educationStatus.className = "drug-detail medlineplus-status";
         if (item.status === "active") {
-          educationStatus.setAttribute("data-medlineplus-index", String(activeEducationIndex++));
+          var educationIndex = activeEducationRows.map(function (row) { return row.key; }).indexOf(item.key);
+          educationStatus.setAttribute("data-medlineplus-index", String(educationIndex));
           educationStatus.textContent = item.codes.length ? "Looking up MedlinePlus information…" : "No RxNorm or NDC code recorded";
         } else {
           educationStatus.textContent = "Education lookup is limited to active medications.";
