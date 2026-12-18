@@ -102,6 +102,7 @@
     .empty-state h3 { margin: 0; font-size: 1.05rem; }
     .empty-state p { max-width: 470px; margin: 7px auto 0; color: var(--muted); }
     .notice { margin: 15px 0 0; padding: 13px 15px; border: 1px solid #FECACA; border-radius: 12px; background: #FFF7F7; color: var(--danger); font-size: .92rem; }
+    .notice.warning { border-color: #FDE68A; background: #FFFBEB; color: #854D0E; }
     .skeleton { position: relative; overflow: hidden; background: #E9EFF4; border-radius: 7px; }
     .skeleton::after { position: absolute; inset: 0; content: ""; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: shimmer 1.35s infinite; }
     .skeleton-line { height: 13px; width: 70%; margin: 7px 0; }
@@ -156,6 +157,7 @@
     </section>
 
     <section id="record" hidden aria-label="Your patient regimen">
+      <p id="scope-warning" class="notice warning" role="alert" aria-live="polite" hidden></p>
       <section class="patient-banner" aria-label="Patient identity">
         <div class="patient-label">
           <div class="avatar" aria-hidden="true">
@@ -249,13 +251,85 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
 
-    // This starts the existing SMART session, loads the authorized patient,
-    // and then requests only that patient's medication statement and prescription records.
+    // This starts the existing SMART session, checks the token's granted scopes,
+    // and only then loads the authorized patient's records.
     FHIR.oauth2.ready()
-      .then(loadRegimen)
+      .then(function (client) {
+        verifyGrantedScopes(client);
+        return loadRegimen(client);
+      })
       .catch(function (error) {
         if (cameBackFromAuth || sessionStorage.length > 0) showStartupError(error);
       });
+
+    // This checks the scope string returned with the access token, not merely the requested launch scopes.
+    // Broader SMART patient scopes are accepted when they include the required read permission.
+    var requestedPatientScopes = [
+      "patient/Patient.read",
+      "patient/AllergyIntolerance.read",
+      "patient/Condition.read",
+      "patient/MedicationRequest.read",
+      "patient/Immunization.read",
+      "patient/Observation.read",
+      "patient/MedicationStatement.read",
+      "patient/Medication.read"
+    ];
+
+    function verifyGrantedScopes(client) {
+      var tokenResponse = client && typeof client.getState === "function"
+        ? client.getState("tokenResponse")
+        : null;
+      var grantedScopeValue = tokenResponse && tokenResponse.scope;
+      var warning = document.getElementById("scope-warning");
+
+      if (typeof grantedScopeValue !== "string" || !grantedScopeValue.trim()) {
+        warning.textContent = "Regimen could not verify the permissions granted by the authorization server because the access token did not include a scope value. Some information may be unavailable.";
+        warning.hidden = false;
+        return;
+      }
+
+      var grantedScopes = grantedScopeValue.trim().split(/\\s+/);
+      var missingScopes = requestedPatientScopes.filter(function (required) {
+        return !isScopeGranted(required, grantedScopes);
+      });
+
+      if (missingScopes.length) {
+        warning.textContent = "The FHIR server did not grant these requested permissions: "
+          + missingScopes.join(", ")
+          + ". The related information may be unavailable.";
+        warning.hidden = false;
+      } else {
+        warning.hidden = true;
+        warning.textContent = "";
+      }
+    }
+
+    function isScopeGranted(requiredScope, grantedScopes) {
+      if (grantedScopes.indexOf(requiredScope) !== -1) return true;
+      var parts = requiredScope.split("/");
+      var resourceType = parts[1].split(".")[0];
+      var permission = parts[1].split(".")[1];
+
+      return grantedScopes.some(function (granted) {
+        var grantedParts = granted.split("/");
+        if (grantedParts.length !== 2 || grantedParts[0] !== parts[0]) return false;
+        var grant = grantedParts[1].split(".");
+        if (grant.length !== 2) return false;
+        var resourceMatches = grant[0] === "*" || grant[0] === resourceType;
+        var permissionMatches = grant[1] === "*" || grant[1] === permission;
+        return resourceMatches && permissionMatches;
+      });
+    }
+
+    // FHIR servers commonly return 403 when a token lacks permission for a resource.
+    // Keep other failures distinct so a network/server error is not mislabeled as a scope denial.
+    function resourceLoadError(label, error) {
+      var status = error && (error.status || error.statusCode);
+      if (Number(status) === 403) {
+        return label + " could not be loaded: access denied by the FHIR server (HTTP 403). The required scope may not have been granted, or server policy may prohibit access.";
+      }
+      return label + " could not be loaded" + (status ? " (HTTP " + status + ")." : ".");
+    }
 
     var summary = null;
 
@@ -331,12 +405,12 @@
           showInternationalPatientSummary(summary);
         }).then(function () {
           var errors = [];
-          if (statementResult.error) errors.push("Medication statements could not be loaded.");
-          if (requestResult.error) errors.push("Prescription orders could not be loaded.");
-          if (results[3].error) errors.push("Problem list could not be loaded.");
-          if (results[4].error) errors.push("Allergy information could not be loaded.");
-          if (results[5].error) errors.push("Immunizations could not be loaded.");
-          if (results[6].error) errors.push("Results could not be loaded.");
+          if (statementResult.error) errors.push(resourceLoadError("Medication statements", statementResult.error));
+          if (requestResult.error) errors.push(resourceLoadError("Prescription orders", requestResult.error));
+          if (results[3].error) errors.push(resourceLoadError("Problem list", results[3].error));
+          if (results[4].error) errors.push(resourceLoadError("Allergy information", results[4].error));
+          if (results[5].error) errors.push(resourceLoadError("Immunizations", results[5].error));
+          if (results[6].error) errors.push(resourceLoadError("Results", results[6].error));
           if (errors.length) showMedicationError(errors.join(" ") + " Some summary information may be incomplete.");
         });
       }).catch(function (error) {
