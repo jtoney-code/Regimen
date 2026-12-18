@@ -442,7 +442,17 @@
           });
           var links = bundle && Array.isArray(bundle.link) ? bundle.link : [];
           var next = links.filter(function (link) { return link && link.relation === "next" && link.url; })[0];
-          return next ? readPage(next.url) : items;
+          if (!next) return items;
+          var serverUrl = client && client.state && client.state.serverUrl;
+          if (!serverUrl) throw new Error("Cannot safely follow the FHIR pagination link because the FHIR server base URL is unavailable.");
+          var base = new URL(serverUrl, location.href);
+          var nextUrl = new URL(next.url, base.toString());
+          var basePath = base.pathname.replace(/\\/+$/, "");
+          if (nextUrl.origin !== base.origin
+            || (nextUrl.pathname !== basePath && nextUrl.pathname.indexOf(basePath + "/") !== 0)) {
+            throw new Error("The FHIR server returned a pagination link outside its own base URL; the link was not followed.");
+          }
+          return readPage(nextUrl.toString());
         });
       }
       return readPage(initialQuery).then(function () {
@@ -699,23 +709,53 @@
       var entries = bundle && Array.isArray(bundle.entry) ? bundle.entry : [];
       var first = entries[0] && entries[0].resource;
       if (!bundle || bundle.resourceType !== "Bundle" || bundle.type !== "document") issues.push("Bundle must have type=document");
-      if (!bundle.identifier || !bundle.identifier.value) issues.push("Bundle.identifier is required");
+      if (!bundle.identifier || !bundle.identifier.system || !bundle.identifier.value) issues.push("Bundle.identifier is required");
       if (!bundle.timestamp) issues.push("Bundle.timestamp is required");
       if (!first || first.resourceType !== "Composition") issues.push("Composition must be the first Bundle entry");
+      if (!first || !first.status) issues.push("Composition.status is required");
+      if (!first || !first.date) issues.push("Composition.date is required");
+      if (!first || !first.type || !(first.type.coding || []).some(function (coding) {
+        return coding.system === "http://loinc.org" && coding.code === "60591-5";
+      })) issues.push("Composition.type must identify LOINC 60591-5");
       if (!first || !first.subject || !first.subject.reference) issues.push("Composition.subject is required");
       if (!first || !first.author || !first.author.length) issues.push("Composition.author is required");
+      var fullUrls = {};
+      entries.forEach(function (entry) {
+        if (!entry || !entry.fullUrl) issues.push("Every document Bundle entry needs a fullUrl");
+        else if (fullUrls[entry.fullUrl]) issues.push("Bundle entry fullUrl values must be unique");
+        else fullUrls[entry.fullUrl] = true;
+      });
       var patient = entries.some(function (entry) {
         return entry && entry.resource && entry.resource.resourceType === "Patient"
           && entry.fullUrl === (first && first.subject && first.subject.reference);
       });
       if (!patient) issues.push("Composition.subject must reference the Patient entry in the Bundle");
       var sections = first && Array.isArray(first.section) ? first.section : [];
-      ["Problems", "Allergies and intolerances", "Medications"].forEach(function (requiredTitle) {
-        var section = sections.filter(function (item) { return item && item.title === requiredTitle; })[0];
-        if (!section) issues.push("Required IPS section is missing: " + requiredTitle);
-        else if (!(section.entry && section.entry.length) && !section.emptyReason) {
-          issues.push("Required IPS section needs entries or emptyReason: " + requiredTitle);
+      var requiredSections = [
+        { title: "Problems", code: "11450-4", types: ["Condition"] },
+        { title: "Allergies and intolerances", code: "48765-2", types: ["AllergyIntolerance"] },
+        { title: "Medications", code: "10160-0", types: ["MedicationStatement", "MedicationRequest"] }
+      ];
+      requiredSections.forEach(function (required) {
+        var section = sections.filter(function (item) { return item && item.title === required.title; })[0];
+        if (!section) {
+          issues.push("Required IPS section is missing: " + required.title);
+          return;
         }
+        if (!(section.entry && section.entry.length) && !section.emptyReason) {
+          issues.push("Required IPS section needs entries or emptyReason: " + required.title);
+        }
+        var hasCode = section.code && (section.code.coding || []).some(function (coding) {
+          return coding.system === "http://loinc.org" && coding.code === required.code;
+        });
+        if (!hasCode) issues.push("IPS section has an unexpected or missing LOINC code: " + required.title);
+        (section.entry || []).forEach(function (reference) {
+          var target = entries.filter(function (entry) { return entry && entry.fullUrl === reference.reference; })[0];
+          if (!target) issues.push("Unresolved Composition section reference in " + required.title);
+          else if (required.types.indexOf(target.resource && target.resource.resourceType) === -1) {
+            issues.push("Unexpected resource type in IPS section " + required.title);
+          }
+        });
       });
       sections.forEach(function (section) {
         if (!section.text && !(section.entry && section.entry.length) && !section.section) {
