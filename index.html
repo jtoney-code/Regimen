@@ -77,13 +77,26 @@
     .medlineplus-status { line-height: 1.45; }
     .medlineplus-status a { display: inline-block; margin: 3px 10px 0 0; font-weight: 650; }
     .medlineplus-source { display: block; margin-top: 2px; color: var(--muted); font-size: .76rem; }
-    .ips-panel { margin-top: 36px; }
-    .ips-card { padding: 22px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
-    .ips-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 26px; }
-    .ips-section { min-width: 0; }
-    .ips-section h3 { margin: 0 0 7px; font-size: .95rem; }
-    .ips-section ul { margin: 0; padding-left: 19px; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
-    .ips-section li + li { margin-top: 4px; }
+    .ips-panel { margin-top: 42px; }
+    .ips-card { padding: 24px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
+    .ips-overview { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; padding: 16px 18px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; }
+    .ips-overview-copy { min-width: 0; }
+    .ips-overview-title { margin: 0; color: var(--ink); font-size: .98rem; font-weight: 750; }
+    .ips-overview-note { margin: 3px 0 0; color: var(--muted); font-size: .85rem; }
+    .ips-overview-count { flex: 0 0 auto; padding: 6px 10px; border-radius: 8px; background: var(--soft-teal); color: var(--teal-dark); font-size: .8rem; font-weight: 750; }
+    .ips-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+    .ips-section { min-width: 0; padding: 18px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; }
+    .ips-section.results-section { grid-column: 1 / -1; }
+    .ips-section-heading { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 13px; padding-bottom: 12px; border-bottom: 1px solid #E8EEF2; }
+    .ips-section-icon { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px; background: var(--soft-teal); color: var(--teal-dark); font-size: 1rem; font-weight: 800; }
+    .ips-section h3 { margin: 0; color: var(--ink); font-size: .98rem; letter-spacing: -.01em; }
+    .ips-section-subtitle { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
+    .ips-section ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: var(--ink); font-size: .88rem; overflow-wrap: anywhere; }
+    .ips-section li { padding: 10px 12px; background: #F8FAFC; border: 1px solid #EDF1F5; border-radius: 9px; line-height: 1.5; }
+    .ips-section li:only-child { color: var(--muted); }
+    .ips-section.results-section ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ips-section.results-section li { border-left: 3px solid #0D9488; }
+    .ips-section li + li { margin-top: 0; }
     .ips-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
     .ips-actions button { min-height: 42px; padding: 9px 15px; border: 1px solid transparent; border-radius: 10px; font: inherit; font-weight: 650; cursor: pointer; }
     .primary-button { background: var(--teal-dark); color: #fff; }
@@ -128,7 +141,11 @@
       td::before { content: attr(data-label); color: var(--muted); font-size: .78rem; font-weight: 700; }
       td:first-child { min-width: 0; }
       .footer { flex-direction: column; }
+      .ips-card { padding: 14px; }
       .ips-grid { grid-template-columns: 1fr; }
+      .ips-section.results-section { grid-column: auto; }
+      .ips-section.results-section ul { grid-template-columns: 1fr; }
+      .ips-overview { align-items: flex-start; flex-direction: column; }
       .ips-actions { flex-direction: column; }
       .ips-actions button { width: 100%; }
       .signed-out ul { flex-direction: column; gap: 8px; }
@@ -222,12 +239,34 @@
           <span class="count" id="ips-count">Preparing summary…</span>
         </div>
         <div class="ips-card">
+          <div class="ips-overview">
+            <div class="ips-overview-copy">
+              <p class="ips-overview-title">Clinical overview</p>
+              <p class="ips-overview-note">Key health information returned by the connected patient record.</p>
+            </div>
+            <span class="ips-overview-count" id="ips-overview-count">Preparing</span>
+          </div>
           <div class="ips-grid">
-            <section class="ips-section"><h3>Problems</h3><ul id="ips-problems"><li>Loading…</li></ul></section>
-            <section class="ips-section"><h3>Allergies and intolerances</h3><ul id="ips-allergies"><li>Loading…</li></ul></section>
-            <section class="ips-section"><h3>Medications</h3><ul id="ips-medications"><li>Loading…</li></ul></section>
-            <section class="ips-section"><h3>Immunizations</h3><ul id="ips-immunizations"><li>Loading…</li></ul></section>
-            <section class="ips-section"><h3>Results</h3><ul id="ips-results"><li>Loading…</li></ul></section>
+            <section class="ips-section" aria-labelledby="ips-problems-title">
+              <div class="ips-section-heading"><span class="ips-section-icon" aria-hidden="true">P</span><div><h3 id="ips-problems-title">Problem list</h3><p class="ips-section-subtitle">Conditions and health concerns</p></div></div>
+              <ul id="ips-problems"><li>Loading…</li></ul>
+            </section>
+            <section class="ips-section" aria-labelledby="ips-allergies-title">
+              <div class="ips-section-heading"><span class="ips-section-icon" aria-hidden="true">A</span><div><h3 id="ips-allergies-title">Allergies &amp; intolerances</h3><p class="ips-section-subtitle">Recorded sensitivities and reactions</p></div></div>
+              <ul id="ips-allergies"><li>Loading…</li></ul>
+            </section>
+            <section class="ips-section" aria-labelledby="ips-medications-title">
+              <div class="ips-section-heading"><span class="ips-section-icon" aria-hidden="true">M</span><div><h3 id="ips-medications-title">Medication summary</h3><p class="ips-section-subtitle">Medication statements and orders</p></div></div>
+              <ul id="ips-medications"><li>Loading…</li></ul>
+            </section>
+            <section class="ips-section" aria-labelledby="ips-immunizations-title">
+              <div class="ips-section-heading"><span class="ips-section-icon" aria-hidden="true">I</span><div><h3 id="ips-immunizations-title">Immunizations</h3><p class="ips-section-subtitle">Recorded vaccination history</p></div></div>
+              <ul id="ips-immunizations"><li>Loading…</li></ul>
+            </section>
+            <section class="ips-section results-section" aria-labelledby="ips-results-title">
+              <div class="ips-section-heading"><span class="ips-section-icon" aria-hidden="true">R</span><div><h3 id="ips-results-title">Results &amp; observations</h3><p class="ips-section-subtitle">Laboratory and other recorded clinical measurements</p></div></div>
+              <ul id="ips-results"><li>Loading…</li></ul>
+            </section>
           </div>
           <div class="ips-actions">
             <button id="download-ips" class="secondary-button" type="button">Download IPS document</button>
