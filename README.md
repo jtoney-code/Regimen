@@ -71,7 +71,7 @@ Loaded from jsDelivr in both `launch.html` and `index.html`
 | Scopes | `openid fhirUser` returns an ID token naming the signed-in user. `patient/Patient.read`, `patient/AllergyIntolerance.read`, `patient/Condition.read`, `patient/MedicationRequest.read`, `patient/Immunization.read`, `patient/Observation.read`, `patient/MedicationStatement.read`, `patient/Medication.read` allow the patient to read specified resources in their Current Medication chart and IPS statement. Scopes are all read-only. FHIR server may grant fewer scopes than requested; app verifies scopes granted immediately after `FHIR.oauth.ready()` and before `loadRegimen()`. App displays a warning identifiying each missing permission, such as "patient/Observation.read was not granted" & can distinguish `HTTP 403` failures from other HTTP failures. |
 | Redirect URI | Browser returns to `index.html` after authorization, resolved by the library to `https://jtoney-code.github.io/Regimen/index.html`. This URL must match the registered configuration so codes are only directed to the Regimen app. |
 | Starting authorization `FHIR.oauth2.authorize()` | Authorization is started in `launch.html` calling `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })`. The app supplies the FHIR server's `iss` & the SMART client (SMART on FHIR Javascript Client Library, or `fhirclient`) discovers the authorization endpoint & performs the browser redirect. |
-| Completing authorization `FHIR.oauth2.ready()` | The return is handled in is `index.html` calling `FHIR.oauth2.ready()` |
+| Completing authorization `FHIR.oauth2.ready()` | The return is handled in is `index.html` using `FHIR.oauth2.ready()` |
 
 ## Requirement 4: Accurate and understandable information
 ---
