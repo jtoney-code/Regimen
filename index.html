@@ -187,7 +187,7 @@
         <div class="medication-card">
           <div id="medication-loading" class="table-wrap" aria-label="Loading medication information" aria-live="polite">
             <table>
-              <thead><tr><th>Medication</th><th>Dosage instructions</th><th>Time period</th></tr></thead>
+              <thead><tr><th>Medication</th><th>Dosage instructions</th><th>Time period</th><th>Status</th><th>Intent / source</th><th>Refills allowed</th></tr></thead>
               <tbody>
                 <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td></tr>
                 <tr class="skeleton-row"><td><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></td><td><div class="skeleton skeleton-line"></div></td><td><div class="skeleton skeleton-line short"></div></td></tr>
@@ -197,7 +197,7 @@
           <div id="medication-table" class="table-wrap" hidden>
             <table>
               <thead>
-                <tr><th scope="col">Medication</th><th scope="col">Dosage instructions</th><th scope="col">Time period</th></tr>
+                <tr><th scope="col">Medication</th><th scope="col">Dosage instructions</th><th scope="col">Time period</th><th scope="col">Status</th><th scope="col">Intent / source</th><th scope="col">Refills allowed</th></tr>
               </thead>
               <tbody id="medication-rows"></tbody>
             </table>
@@ -396,7 +396,15 @@
           allergies: results[4].items,
           medications: records,
           immunizations: results[5].items,
-          results: results[6].items
+          results: results[6].items,
+          errors: {
+            medicationStatements: statementResult.error,
+            medicationRequests: requestResult.error,
+            problems: results[3].error,
+            allergies: results[4].error,
+            immunizations: results[5].error,
+            results: results[6].error
+          }
         };
         return resolveMedicationReferences(client, records).then(function (resolvedRecords) {
           summary.medications = resolvedRecords;
@@ -419,78 +427,132 @@
       });
     }
 
-    // This requests one medication resource type for the authorized patient only.
-    // It reads the returned Bundle entries; the student should see the matching records or a clear error.
+    // Retrieves every page of a FHIR search Bundle by following its server-provided next links.
+    // Repeated URLs are blocked to prevent pagination loops; all returned resources are retained.
+    function requestAllBundlePages(client, initialQuery, resourceType) {
+      var items = [];
+      var visited = {};
+      function readPage(url) {
+        if (visited[url]) return Promise.reject(new Error("The FHIR server returned a repeated pagination link."));
+        visited[url] = true;
+        return client.request(url).then(function (bundle) {
+          ((bundle && bundle.entry) || []).forEach(function (entry) {
+            var resource = entry && entry.resource;
+            if (resource && resource.resourceType === resourceType) items.push(resource);
+          });
+          var links = bundle && Array.isArray(bundle.link) ? bundle.link : [];
+          var next = links.filter(function (link) { return link && link.relation === "next" && link.url; })[0];
+          return next ? readPage(next.url) : items;
+        });
+      }
+      return readPage(initialQuery);
+    }
+
+    // Retrieves one patient-scoped medication resource type, including all FHIR pagination pages.
     function requestMedicationRecords(client, resourceType, patientId) {
       var query = resourceType + "?patient=" + encodeURIComponent(patientId) + "&_count=100";
-      return client.request(query).then(function (bundle) {
-        var items = ((bundle && bundle.entry) || [])
-          .map(function (entry) { return entry && entry.resource; })
-          .filter(function (resource) { return resource && resource.resourceType === resourceType; });
+      return requestAllBundlePages(client, query, resourceType).then(function (items) {
         return { items: items, error: null };
       }).catch(function (error) {
         return { items: [], error: error };
       });
     }
 
-
-    // This requests one additional IPS resource type for the signed-in patient only.
-    // It reads Bundle entries for Condition, AllergyIntolerance, Immunization, or Observation; the student sees available summary sections.
+    // Retrieves one patient-scoped IPS resource type, including all FHIR pagination pages.
     function requestIPSRecords(client, resourceType, patientId) {
-      return client.request(resourceType + "?patient=" + encodeURIComponent(patientId) + "&_count=100")
-        .then(function (bundle) {
-          return {
-            items: ((bundle && bundle.entry) || []).map(function (entry) { return entry && entry.resource; })
-              .filter(function (resource) { return resource && resource.resourceType === resourceType; }),
-            error: null
-          };
-        }).catch(function (error) {
-          return { items: [], error: error };
-        });
+      var query = resourceType + "?patient=" + encodeURIComponent(patientId) + "&_count=100";
+      return requestAllBundlePages(client, query, resourceType).then(function (items) {
+        return { items: items, error: null };
+      }).catch(function (error) {
+        return { items: [], error: error };
+      });
     }
 
     // This renders each IPS section from the already retrieved FHIR resources.
     // It reads coded names and common Observation values; the student sees section lists and resource counts.
     function showInternationalPatientSummary(data) {
-      fillIPSList("ips-problems", data.problems, function (item) { return codeText(item.code); });
-      fillIPSList("ips-allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillIPSList("ips-medications", data.medications, medicationSummaryLabel);
-      fillIPSList("ips-immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
-      fillIPSList("ips-results", data.results, resultLine);
+      fillIPSList("ips-problems", data.problems, function (item) { return conditionLine(item); }, data.errors && data.errors.problems);
+      fillIPSList("ips-allergies", data.allergies, function (item) { return allergyLine(item); }, data.errors && data.errors.allergies);
+      fillIPSList("ips-medications", data.medications, medicationSummaryLabel,
+        data.errors && data.errors.medicationStatements && data.errors.medicationRequests);
+      fillIPSList("ips-immunizations", data.immunizations, function (item) { return immunizationLine(item); }, data.errors && data.errors.immunizations);
+      fillIPSList("ips-results", data.results, resultLine, data.errors && data.errors.results);
       var total = data.problems.length + data.allergies.length + data.medications.length
         + data.immunizations.length + data.results.length;
       document.getElementById("ips-count").textContent = total + " clinical records";
     }
 
-    // This creates accessible list items and explicit empty-section messages for the IPS preview.
-    // It reads the label derived from each FHIR resource; the student sees the available entries or "None recorded".
-    function fillIPSList(id, items, label) {
+    // Displays retrieval failures differently from successful searches that returned no entries.
+    function fillIPSList(id, items, label, error) {
       var list = document.getElementById(id);
       list.textContent = "";
+      if (error) {
+        var failed = document.createElement("li");
+        failed.textContent = "Could not retrieve this information. " + resourceLoadError("Request", error);
+        list.appendChild(failed);
+        return;
+      }
       if (!items || !items.length) {
         var empty = document.createElement("li");
-        empty.textContent = "None recorded";
+        empty.textContent = "Not available: the FHIR server returned no records. This does not confirm that no such information exists.";
         list.appendChild(empty);
         return;
       }
       items.forEach(function (item) {
         var li = document.createElement("li");
-        li.textContent = label(item) || "Unnamed";
+        li.textContent = label(item) || "Details not available";
         list.appendChild(li);
       });
     }
 
-    // This gives a readable medication label and its FHIR status for the IPS section.
-    // It reads medicationCodeableConcept or medicationReference.display plus status; missing status is shown as "unknown".
     function medicationSummaryLabel(resource) {
       var name = codeText(resource.medicationCodeableConcept)
         || (resource.resolvedMedication && codeText(resource.resolvedMedication.code))
         || (resource.medicationReference && resource.medicationReference.display)
         || "Medication";
       var status = typeof resource.status === "string" && resource.status.trim()
-        ? resource.status.trim()
-        : "unknown";
+        ? resource.status.trim() : "unknown";
       return name + " — Status: " + status;
+    }
+
+    function conditionLine(resource) {
+      var parts = [codeText(resource.code) || "Condition"];
+      var clinical = codeText(resource.clinicalStatus);
+      var verification = codeText(resource.verificationStatus);
+      var severity = codeText(resource.severity);
+      if (clinical) parts.push("Clinical status: " + clinical);
+      if (verification) parts.push("Verification: " + verification);
+      if (severity) parts.push("Severity: " + severity);
+      var onset = resource.onsetDateTime || (resource.onsetPeriod && resource.onsetPeriod.start);
+      if (onset) parts.push("Onset: " + formatDateTime(onset));
+      return parts.join(" — ");
+    }
+
+    function allergyLine(resource) {
+      var parts = [codeText(resource.code) || "Allergy or intolerance"];
+      if (resource.clinicalStatus) parts.push("Status: " + codeText(resource.clinicalStatus));
+      if (resource.verificationStatus) parts.push("Verification: " + codeText(resource.verificationStatus));
+      if (resource.criticality) parts.push("Criticality: " + resource.criticality);
+      (resource.reaction || []).forEach(function (reaction) {
+        var manifestations = (reaction.manifestation || []).map(codeText).filter(Boolean);
+        if (manifestations.length) {
+          parts.push("Reaction: " + manifestations.join(", ") +
+            (reaction.severity ? " (" + reaction.severity + ")" : ""));
+        }
+      });
+      return parts.join(" — ");
+    }
+
+    function immunizationLine(resource) {
+      var name = codeText(resource.vaccineCode) || "Vaccine";
+      var date = resource.occurrenceDateTime || resource.occurrenceString;
+      var parts = [name];
+      if (date) parts.push("Date: " + (resource.occurrenceDateTime ? formatDateTime(date) : date));
+      if (resource.status) parts.push("Status: " + resource.status);
+      if (resource.doseQuantity && resource.doseQuantity.value != null) {
+        parts.push("Dose: " + resource.doseQuantity.value + (resource.doseQuantity.unit ? " " + resource.doseQuantity.unit : ""));
+      }
+      return parts.join(" — ");
     }
 
     // This builds an encrypted SMART Health Link and displays a QR code for the resulting viewer URL.
@@ -564,6 +626,7 @@
       var medications = (data.medications || []).map(ipsEntry);
       var immunizations = (data.immunizations || []).map(ipsEntry);
       var results = (data.results || []).map(ipsEntry);
+      var errors = data.errors || {};
       var allEntries = [patientEntry].concat(problems, allergies, medications, immunizations, results);
       var composition = {
         resourceType: "Composition",
@@ -573,16 +636,96 @@
         date: new Date().toISOString(),
         title: "International Patient Summary",
         author: [{ display: "Regimen patient app" }],
+        text: fhirNarrative("International Patient Summary generated by Regimen. This is a limited summary of the resources retrieved from the connected FHIR server; it may not represent the complete clinical record."),
         section: [
-          ipsSection("Problems", "11450-4", problems),
-          ipsSection("Allergies and intolerances", "48765-2", allergies),
-          ipsSection("Medications", "10160-0", medications),
-          ipsSection("Immunizations", "11369-6", immunizations),
-          ipsSection("Results", "30954-2", results)
+          ipsSection("Problems", "11450-4", problems, errors.problems),
+          ipsSection("Allergies and intolerances", "48765-2", allergies, errors.allergies),
+          ipsSection("Medications", "10160-0", medications,
+            errors.medicationStatements || errors.medicationRequests),
+          ipsSection("Immunizations", "11369-6", immunizations, errors.immunizations),
+          ipsSection("Results", "30954-2", results, errors.results)
         ]
       };
       allEntries.unshift(ipsEntry(composition));
-      return { resourceType: "Bundle", type: "document", timestamp: new Date().toISOString(), entry: allEntries };
+      var bundle = {
+        resourceType: "Bundle",
+        type: "document",
+        identifier: {
+          system: "urn:ietf:rfc:3986",
+          value: "urn:uuid:" + crypto.randomUUID()
+        },
+        timestamp: new Date().toISOString(),
+        entry: allEntries
+      };
+      var issues = validateIPSBundleStructure(bundle);
+      if (issues.length) throw new Error("The IPS document failed structural checks: " + issues.join("; "));
+      return bundle;
+    }
+
+    function fhirNarrative(value) {
+      var escaped = String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      return { status: "generated", div: '<div xmlns="http://www.w3.org/1999/xhtml"><p>' + escaped + "</p></div>" };
+    }
+
+    // Empty sections are marked unavailable rather than asserting that the patient has no such condition.
+    function ipsSection(title, code, entries, error) {
+      var section = {
+        title: title,
+        code: loinc(code, title),
+        text: fhirNarrative(error
+          ? "This section could not be retrieved from the connected FHIR server."
+          : (entries.length ? title + " entries are included." : "The FHIR server returned no entries; absence of clinical information is not confirmed."))
+      };
+      if (entries.length) {
+        section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
+      } else {
+        section.emptyReason = {
+          coding: [{
+            system: "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+            code: "unavailable",
+            display: "Unavailable"
+          }]
+        };
+      }
+      return section;
+    }
+
+    // Local structural checks cover document Bundle requirements and IPS-required section presence.
+    // This is not a substitute for the official HL7 IPS profile validator or terminology validation.
+    function validateIPSBundleStructure(bundle) {
+      var issues = [];
+      var entries = bundle && Array.isArray(bundle.entry) ? bundle.entry : [];
+      var first = entries[0] && entries[0].resource;
+      if (!bundle || bundle.resourceType !== "Bundle" || bundle.type !== "document") issues.push("Bundle must have type=document");
+      if (!bundle.identifier || !bundle.identifier.value) issues.push("Bundle.identifier is required");
+      if (!bundle.timestamp) issues.push("Bundle.timestamp is required");
+      if (!first || first.resourceType !== "Composition") issues.push("Composition must be the first Bundle entry");
+      if (!first || !first.subject || !first.subject.reference) issues.push("Composition.subject is required");
+      if (!first || !first.author || !first.author.length) issues.push("Composition.author is required");
+      var patient = entries.some(function (entry) {
+        return entry && entry.resource && entry.resource.resourceType === "Patient"
+          && entry.fullUrl === (first && first.subject && first.subject.reference);
+      });
+      if (!patient) issues.push("Composition.subject must reference the Patient entry in the Bundle");
+      var sections = first && Array.isArray(first.section) ? first.section : [];
+      ["Problems", "Allergies and intolerances", "Medications"].forEach(function (requiredTitle) {
+        var section = sections.filter(function (item) { return item && item.title === requiredTitle; })[0];
+        if (!section) issues.push("Required IPS section is missing: " + requiredTitle);
+        else if (!(section.entry && section.entry.length) && !section.emptyReason) {
+          issues.push("Required IPS section needs entries or emptyReason: " + requiredTitle);
+        }
+      });
+      sections.forEach(function (section) {
+        if (!section.text && !(section.entry && section.entry.length) && !section.section) {
+          issues.push("Composition section needs text, entries, or subsections: " + (section.title || "unnamed"));
+        }
+        (section.entry || []).forEach(function (reference) {
+          var found = entries.some(function (entry) { return entry && entry.fullUrl === reference.reference; });
+          if (!found) issues.push("Unresolved Composition section reference in " + (section.title || "unnamed"));
+        });
+      });
+      return issues;
     }
 
     // This clones a resource and assigns a unique UUID fullUrl so the document Bundle has no cross-type ID collisions.
@@ -607,15 +750,53 @@
       return { coding: [{ system: "http://loinc.org", code: code, display: display }] };
     }
 
-    // This creates a readable Observation label from its code and common value[x] fields.
-    // It reads valueQuantity, valueString, and valueCodeableConcept; the student sees the test name and recorded result.
+    // Displays Observation values, effective dates, reference ranges, interpretations, and component results.
     function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
-      if (quantity && quantity.value != null) return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
-      if (resource.valueString) return name + ": " + resource.valueString;
-      if (resource.valueCodeableConcept) return name + ": " + codeText(resource.valueCodeableConcept);
-      return name;
+      var parts = [codeText(resource.code) || "Result"];
+      var value = observationValue(resource);
+      if (value) parts.push(value);
+      var effective = resource.effectiveDateTime || resource.effectiveInstant
+        || (resource.effectivePeriod && (resource.effectivePeriod.start || resource.effectivePeriod.end))
+        || (resource.effectiveTiming && resource.effectiveTiming.code && codeText(resource.effectiveTiming.code));
+      if (effective) parts.push("Date: " + (typeof effective === "string" ? formatDateTime(effective) : String(effective)));
+      if (resource.issued) parts.push("Issued: " + formatDateTime(resource.issued));
+      var ranges = (resource.referenceRange || []).map(function (range) {
+        var low = range.low && range.low.value != null ? range.low.value + (range.low.unit ? " " + range.low.unit : "") : "";
+        var high = range.high && range.high.value != null ? range.high.value + (range.high.unit ? " " + range.high.unit : "") : "";
+        var text = range.text || (low && high ? low + "–" + high : low ? "≥ " + low : high ? "≤ " + high : "");
+        return text;
+      }).filter(Boolean);
+      if (ranges.length) parts.push("Reference range: " + ranges.join("; "));
+      var interpretations = (resource.interpretation || []).map(codeText).filter(Boolean);
+      if (interpretations.length) parts.push("Interpretation: " + interpretations.join(", "));
+      if (resource.status) parts.push("Status: " + resource.status);
+      var components = (resource.component || []).map(function (component) {
+        var componentName = codeText(component.code) || "Component";
+        var componentValue = observationValue(component);
+        return componentName + (componentValue ? ": " + componentValue : "");
+      }).filter(Boolean);
+      if (components.length) parts.push("Components: " + components.join("; "));
+      return parts.join(" — ");
+    }
+
+    function observationValue(resource) {
+      if (resource.valueQuantity && resource.valueQuantity.value != null) {
+        return resource.valueQuantity.value + (resource.valueQuantity.unit ? " " + resource.valueQuantity.unit : "");
+      }
+      if (resource.valueString) return resource.valueString;
+      if (resource.valueCodeableConcept) return codeText(resource.valueCodeableConcept);
+      if (resource.valueInteger != null) return String(resource.valueInteger);
+      if (resource.valueDecimal != null) return String(resource.valueDecimal);
+      if (resource.valueBoolean != null) return resource.valueBoolean ? "Yes" : "No";
+      if (resource.valueDateTime) return formatDateTime(resource.valueDateTime);
+      if (resource.valueTime) return resource.valueTime;
+      if (resource.valueRange) {
+        var low = resource.valueRange.low && resource.valueRange.low.value;
+        var high = resource.valueRange.high && resource.valueRange.high.value;
+        return (low == null ? "" : low) + "–" + (high == null ? "" : high);
+      }
+      if (resource.dataAbsentReason) return "Value absent: " + codeText(resource.dataAbsentReason);
+      return "";
     }
 
     // This encodes bytes as unpadded base64url for the JWE key and SMART Health Link manifest.
@@ -671,26 +852,41 @@
     // This turns active MedicationStatement and MedicationRequest resources into display rows.
     // It reads medication, dosage, and period fields; the student also sees a MedlinePlus status/link under the medication name.
     function showMedications(resources) {
-      var rows = resources.filter(isCurrentMedication).map(toMedicationRow);
+      var rows = resources.map(toMedicationRow);
       var merged = mergeMedicationRows(rows);
+      merged.sort(function (a, b) {
+        var aActive = a.status === "active" ? 0 : 1;
+        var bActive = b.status === "active" ? 0 : 1;
+        return aActive - bActive || a.name.localeCompare(b.name);
+      });
       document.getElementById("medication-loading").hidden = true;
-      document.getElementById("medication-count").textContent = merged.length + (merged.length === 1 ? " medication" : " medications");
+      var activeCount = merged.filter(function (item) { return item.status === "active"; }).length;
+      document.getElementById("medication-count").textContent =
+        merged.length + " medication records (" + activeCount + " active; " + (merged.length - activeCount) + " historical/other)";
       if (!merged.length) {
         document.getElementById("medication-empty").hidden = false;
         return;
       }
       var body = document.getElementById("medication-rows");
       body.textContent = "";
-      merged.forEach(function (item, index) {
+      var activeEducationIndex = 0;
+      merged.forEach(function (item) {
         var tr = document.createElement("tr");
         var medicationCell = addCell(tr, "Medication", item.name, "drug-name");
         var educationStatus = document.createElement("span");
         educationStatus.className = "drug-detail medlineplus-status";
-        educationStatus.setAttribute("data-medlineplus-index", String(index));
-        educationStatus.textContent = item.codes.length ? "Looking up MedlinePlus information…" : "No RxNorm or NDC code recorded";
+        if (item.status === "active") {
+          educationStatus.setAttribute("data-medlineplus-index", String(activeEducationIndex++));
+          educationStatus.textContent = item.codes.length ? "Looking up MedlinePlus information…" : "No RxNorm or NDC code recorded";
+        } else {
+          educationStatus.textContent = "Education lookup is limited to active medications.";
+        }
         medicationCell.appendChild(educationStatus);
         addCell(tr, "Dosage instructions", item.dosage);
         addCell(tr, "Time period", item.period);
+        addCell(tr, "Status", item.status);
+        addCell(tr, "Intent / source", item.intent);
+        addCell(tr, "Refills allowed", item.refills);
         body.appendChild(tr);
       });
       document.getElementById("medication-table").hidden = false;
@@ -969,8 +1165,9 @@
         period = "Ordered " + formatDateTime(resource.authoredOn);
       }
       return {
-        key: medicationKey(resource, name),
+        key: medicationKey(resource, name) + "|status:" + (resource.status || "unknown"),
         name: name,
+        status: resource.status || "unknown",
         codes: extractMedicationCodes(resource),
         dosage: dosage,
         refills: repeats == null ? "Not recorded" : String(repeats),
