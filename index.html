@@ -454,7 +454,7 @@
           if (!serverUrl) throw new Error("Cannot safely follow the FHIR pagination link because the FHIR server base URL is unavailable.");
           var base = new URL(serverUrl, location.href);
           var nextUrl = new URL(next.url, base.toString());
-          var basePath = base.pathname.replace(/\\/+$/, "");
+          var basePath = base.pathname.replace(/\/+$/, "");
           if (nextUrl.origin !== base.origin
             || (nextUrl.pathname !== basePath && nextUrl.pathname.indexOf(basePath + "/") !== 0)) {
             throw new Error("The FHIR server returned a pagination link outside its own base URL; the link was not followed.");
