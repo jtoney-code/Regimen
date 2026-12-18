@@ -294,8 +294,8 @@
       });
 
       if (missingScopes.length) {
-        warning.textContent = "The FHIR server did not grant these requested permissions: "
-          + missingScopes.join(", ")
+        warning.textContent = "The authorization server did not grant these requested permissions: "
+          + missingScopes.map(function (scope) { return scope + " was not granted"; }).join("; ")
           + ". The related information may be unavailable.";
         warning.hidden = false;
       } else {
