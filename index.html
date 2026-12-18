@@ -337,16 +337,23 @@
     // It reads the summary resources already loaded for the signed-in patient; the student should receive an IPS JSON file.
     document.getElementById("download-ips").addEventListener("click", function () {
       if (!summary) return;
-      var bundle = ipsBundle(summary);
-      var blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/fhir+json" });
-      var url = URL.createObjectURL(blob);
-      var link = document.createElement("a");
-      link.href = url;
-      link.download = "international-patient-summary.json";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      try {
+        var bundle = ipsBundle(summary);
+        var blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/fhir+json" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "international-patient-summary.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        document.getElementById("share-status").textContent =
+          "Document structure checks passed. This is not a full HL7 IPS profile validation.";
+      } catch (error) {
+        document.getElementById("share-status").textContent =
+          "Could not generate the IPS document: " + (error.message || String(error));
+      }
     });
 
     // This creates an encrypted SMART Health Link from the same IPS Bundle shown on the page.
