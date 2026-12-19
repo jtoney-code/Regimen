@@ -1,7 +1,7 @@
 # Regimen 
 *Your Health In Your Hands*
 
-A patient-facing SMART on FHIR app that helps patients reconcile medications & improve health literacy. The patient signs in against the SMART Health IT R4 sandbox. The app additionally builds an International Patient Summary from the patient's record and can create a SMART Health Link for their IPS.
+A patient-facing SMART on FHIR app that helps patients reconcile medications & improve health literacy. The patient signs in against the SMART Health IT R4 sandbox. The app additionally builds an International Patient Summary (IPS) from the patient's record and can create a SMART Health Link for their IPS.
 
 - App: https://jtoney-code.github.io/Regimen/
 - Repository: https://github.com/jtoney-code/Regimen
