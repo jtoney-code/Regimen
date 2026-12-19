@@ -31,7 +31,7 @@ Steps:
 Regimen is for patients managing numerous medications looking to reconcile their medications into one clear, consolidated view & learn more about their active & historical medications.
 
 **What problem the app addresses:** 
-Medication reconciliation addresses medication errors and gaps in communication, specifically omissions, duplications, dosing & timing mismatches, drug & condition interactions, outdated lists & confusion.
+The problem Regimen addresses is the issue of a patient not knowing which of their medications are active or historical & their recorded medications' purpose. More broadly, medication reconciliation addresses medication errors and gaps in communication, specifically omissions, duplications, dosing & timing mismatches, drug & condition interactions, outdated lists & confusion.
 
 **What the user can do with the app:**
 - Request & review their medications from disparate care settings (including dosage instructions, time period, status, intent/source, & refills allowed) in one consolidated chart. A drop-down menu allows the patient to view charts of **All,** **Active,** or **Historical** medications
