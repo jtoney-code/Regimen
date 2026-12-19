@@ -237,7 +237,7 @@
         <div class="section-heading">
           <div>
             <h2 id="medications-title">Medications</h2>
-            <p class="section-description">Medication statements and prescription orders available in your patient record. Select a link listed under an active medication for patient education from MedlinePlus.gov.</p>
+            <p class="section-description">Medication statements and prescription orders available in your patient record. Select a link listed under any medication for patient education from MedlinePlus.gov.</p>
           </div>
           <span class="count" id="medication-count" aria-live="polite">Loading medications…</span>
         </div>
@@ -1031,20 +1031,14 @@
       }
       var body = document.getElementById("medication-rows");
       body.textContent = "";
-      var activeEducationRows = mergeMedicationRows(resources.filter(isCurrentMedication).map(toMedicationRow));
-      merged.forEach(function (item) {
+      merged.forEach(function (item, educationIndex) {
         var tr = document.createElement("tr");
         tr.setAttribute("data-medication-status", item.status);
         var medicationCell = addCell(tr, "Medication", item.name, "drug-name");
         var educationStatus = document.createElement("span");
         educationStatus.className = "drug-detail medlineplus-status";
-        if (item.status === "active") {
-          var educationIndex = activeEducationRows.map(function (row) { return row.key; }).indexOf(item.key);
-          educationStatus.setAttribute("data-medlineplus-index", String(educationIndex));
-          educationStatus.textContent = item.codes.length ? "Looking up MedlinePlus information…" : "No RxNorm or NDC code recorded";
-        } else {
-          educationStatus.textContent = "Education lookup is limited to active medications.";
-        }
+        educationStatus.setAttribute("data-medlineplus-index", String(educationIndex));
+        educationStatus.textContent = item.codes.length ? "Looking up MedlinePlus information…" : "No RxNorm or NDC code recorded";
         medicationCell.appendChild(educationStatus);
         addCell(tr, "Dosage instructions", item.dosage);
         addCell(tr, "Time period", item.period);
@@ -1173,7 +1167,12 @@
     // This submits one recognized RxNorm or NDC code per request to the NLM MedlinePlus Connect REST service.
     // It reads the returned medication article title, URL, and attribution; the student sees linked patient education under the medication.
     function lookupMedlinePlus(records) {
-      var rows = mergeMedicationRows(records.filter(isCurrentMedication).map(toMedicationRow));
+      var rows = mergeMedicationRows(records.map(toMedicationRow));
+      rows.sort(function (a, b) {
+        var aActive = a.status === "active" ? 0 : 1;
+        var bActive = b.status === "active" ? 0 : 1;
+        return aActive - bActive || a.name.localeCompare(b.name);
+      });
       var requests = [];
       var seen = {};
       rows.forEach(function (row, index) {
@@ -1316,13 +1315,6 @@
     if (medicationFilter) medicationFilter.addEventListener("change", applyMedicationFilter);
 
     var medlinePlusCallbackCount = 0;
-
-    // This includes active medication statements and active medication requests only.
-    // It reads each resource's status field; the student should not see stopped or cancelled medication records.
-    function isCurrentMedication(resource) {
-      return resource && resource.status === "active"
-        && (resource.resourceType === "MedicationStatement" || resource.resourceType === "MedicationRequest");
-    }
 
     // This reads medicationCodeableConcept or medicationReference, dosageInstruction/dosage,
     // dispenseRequest.numberOfRepeatsAllowed, intent, and effective/validity dates.
