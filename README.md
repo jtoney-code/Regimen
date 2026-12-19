@@ -35,7 +35,7 @@ Medication reconciliation addresses medication errors and gaps in communication,
 
 **What the user can do with the app:**
 - Request & review their medications from disparate care settings and view results (including dosage instructions & time period) in one consolidated chart
-  - Select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus [(`https://medlineplus.gov/`)} educational material related to that specific medication / medication type.
+  - Select a hyperlink located under a listed medication. This hyperlink should open a new tab to [MedLinePlus] (https://medlineplus.gov/) educational material related to that specific medication / medication type.
 - Request & review their International Patient Summary (IPS), a portable summary of the health information available in the patient record. IPS includes problems, medications, allergies & intolerances, immunizations, and results.
 - Download JSON file of their IPS document to share
 - Create a SMART Health Link QR Code to share IPS document
