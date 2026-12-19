@@ -68,7 +68,22 @@
     h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.025em; }
     .section-description { margin: 5px 0 0; color: var(--muted); font-size: .94rem; }
     .count { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+    .medication-filter-card {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(170px, 220px);
+      align-items: center; gap: 12px 16px; margin: 0 0 14px; padding: 17px 19px;
+      background: #F4F7FA; border: 1px solid #D7E1EA; border-radius: 14px;
+    }
+    .medication-filter-copy h3 { margin: 0; color: var(--ink); font-size: .98rem; }
+    .medication-filter-copy p { margin: 3px 0 0; color: var(--muted); font-size: .85rem; }
+    .medication-filter-label { color: var(--muted); font-size: .84rem; font-weight: 700; }
+    .medication-filter-select {
+      width: 100%; min-height: 42px; padding: 8px 36px 8px 12px;
+      color: var(--ink); background: #FFFFFF; border: 1px solid #B8CAD9;
+      border-radius: 9px; font: inherit; font-weight: 650;
+    }
+    .medication-filter-select:focus-visible { outline: 3px solid #78A2C4; outline-offset: 2px; }
     .medication-card { overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .medication-filter-empty { margin: 0; padding: 22px; color: var(--muted); text-align: center; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     thead { background: #F8FAFC; }
@@ -154,6 +169,7 @@
     @media (max-width: 680px) {
       .shell { width: min(100% - 28px, 1080px); padding-top: 28px; }
       .patient-banner { align-items: flex-start; flex-direction: column; padding: 19px; gap: 14px; }
+      .medication-filter-card { grid-template-columns: 1fr; gap: 7px; padding: 15px; }
       .section-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
       .table-wrap { overflow: visible; }
       table, tbody, tr, td { display: block; width: 100%; }
@@ -219,10 +235,22 @@
         <div class="section-heading">
           <div>
             <h2 id="medications-title">Medications</h2>
-            <p class="section-description">Active and historical medication statements and prescription orders available in your patient record. 
-              Select a link listed under each active medication name for patient education on medication or medication type from MedlinePlus.gov</p>
+            <p class="section-description">Medication statements and prescription orders available in your patient record. Select a link listed under an active medication for patient education from MedlinePlus.gov.</p>
           </div>
           <span class="count" id="medication-count" aria-live="polite">Loading medications…</span>
+        </div>
+
+        <div class="medication-filter-card" aria-label="Medication display options">
+          <div class="medication-filter-copy">
+            <h3>Which medications would you like to view?</h3>
+            <p>Choose whether to view every medication, only active medications, or historical medications.</p>
+          </div>
+          <label class="medication-filter-label" for="medication-filter">View</label>
+          <select id="medication-filter" class="medication-filter-select">
+            <option value="all">All</option>
+            <option value="active">Active</option>
+            <option value="historical">Historical</option>
+          </select>
         </div>
 
         <div class="medication-card">
@@ -243,6 +271,7 @@
               <tbody id="medication-rows"></tbody>
             </table>
           </div>
+          <p id="medication-filter-empty" class="medication-filter-empty" hidden>No medications match this view.</p>
           <div id="medication-empty" class="empty-state" hidden>
             <div class="empty-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3.5a5 5 0 0 0-7 7l7 7a5 5 0 0 0 7-7l-7-7Z"/><path d="m7 7 10 10"/></svg>
@@ -999,6 +1028,7 @@
       var activeEducationRows = mergeMedicationRows(resources.filter(isCurrentMedication).map(toMedicationRow));
       merged.forEach(function (item) {
         var tr = document.createElement("tr");
+        tr.setAttribute("data-medication-status", item.status);
         var medicationCell = addCell(tr, "Medication", item.name, "drug-name");
         var educationStatus = document.createElement("span");
         educationStatus.className = "drug-detail medlineplus-status";
@@ -1018,8 +1048,32 @@
         body.appendChild(tr);
       });
       document.getElementById("medication-table").hidden = false;
+      applyMedicationFilter();
     }
 
+    // This applies the selected view to the already-rendered medication rows without reloading FHIR data.
+    // Historical includes every status other than the exact FHIR status "active".
+    function applyMedicationFilter() {
+      var selector = document.getElementById("medication-filter");
+      var selectedView = selector ? selector.value : "all";
+      var rows = Array.prototype.slice.call(document.querySelectorAll("#medication-rows tr"));
+      var visibleCount = 0;
+      rows.forEach(function (row) {
+        var isActive = row.getAttribute("data-medication-status") === "active";
+        var visible = selectedView === "all"
+          || (selectedView === "active" && isActive)
+          || (selectedView === "historical" && !isActive);
+        row.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+      var empty = document.getElementById("medication-filter-empty");
+      if (empty) {
+        empty.hidden = rows.length === 0 || visibleCount > 0;
+        if (selectedView === "active") empty.textContent = "No active medications are available.";
+        else if (selectedView === "historical") empty.textContent = "No historical medications are available.";
+        else empty.textContent = "No medications match this view.";
+      }
+    }
 
     // This resolves FHIR Medication references attached to MedicationRequest and MedicationStatement.
     // It reads only Medication/{id} references already present on the patient's medication records; the student sees standardized codes when the referenced resource contains them.
@@ -1246,6 +1300,9 @@
       source.textContent = "Patient education from MedlinePlus.gov";
       node.appendChild(source);
     }
+
+    var medicationFilter = document.getElementById("medication-filter");
+    if (medicationFilter) medicationFilter.addEventListener("change", applyMedicationFilter);
 
     var medlinePlusCallbackCount = 0;
 
