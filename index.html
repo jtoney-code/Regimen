@@ -82,6 +82,8 @@
       border-radius: 9px; font: inherit; font-weight: 650;
     }
     .medication-filter-select:focus-visible { outline: 3px solid #78A2C4; outline-offset: 2px; }
+    .medication-view-heading { margin: 19px 2px 10px; }
+    .medication-view-heading h3 { margin: 0; color: var(--ink); font-size: 1.12rem; font-weight: 750; letter-spacing: -.02em; }
     .medication-card { overflow: hidden; background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
     .medication-filter-empty { margin: 0; padding: 22px; color: var(--muted); text-align: center; }
     .table-wrap { overflow-x: auto; }
@@ -251,6 +253,10 @@
             <option value="active">Active</option>
             <option value="historical">Historical</option>
           </select>
+        </div>
+
+        <div class="medication-view-heading" aria-live="polite">
+          <h3 id="medication-view-title">All Medications</h3>
         </div>
 
         <div class="medication-card">
@@ -1056,6 +1062,11 @@
     function applyMedicationFilter() {
       var selector = document.getElementById("medication-filter");
       var selectedView = selector ? selector.value : "all";
+      var viewTitle = document.getElementById("medication-view-title");
+      if (viewTitle) {
+        viewTitle.textContent = selectedView === "active" ? "Active Medications"
+          : selectedView === "historical" ? "Historical Medications" : "All Medications";
+      }
       var rows = Array.prototype.slice.call(document.querySelectorAll("#medication-rows tr"));
       var visibleCount = 0;
       rows.forEach(function (row) {
