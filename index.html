@@ -143,7 +143,13 @@
     .footer p { margin: 0; }
     .signed-out { padding: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; }
     .signed-out p { color: var(--muted); }
-    .signed-out ul { display: flex; gap: 22px; padding-left: 19px; }
+    .signed-out ul { display: flex; align-items: center; gap: 16px; padding: 0; margin: 22px 0 0; list-style: none; }
+    .signed-out a { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 10px; font-weight: 700; text-decoration: none; transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+    .signed-out .sign-in-link { padding: 0 25px; color: #fff; background: var(--primary, #087E8B); box-shadow: 0 3px 9px rgba(8, 126, 139, .24); }
+    .signed-out .sign-in-link:hover { background: #066A75; box-shadow: 0 5px 13px rgba(8, 126, 139, .28); transform: translateY(-1px); }
+    .signed-out .sign-in-link:focus-visible, .signed-out .hosting-check-link:focus-visible { outline: 3px solid #F2B84B; outline-offset: 3px; }
+    .signed-out .hosting-check-link { min-height: 40px; padding: 0 4px; color: var(--muted); font-size: .9rem; font-weight: 600; }
+    .signed-out .hosting-check-link:hover { color: var(--text); text-decoration: underline; }
     [hidden] { display: none !important; }
     @media (max-width: 680px) {
       .shell { width: min(100% - 28px, 1080px); padding-top: 28px; }
@@ -185,8 +191,8 @@
       <h2 id="welcome-title">Welcome to Regimen</h2>
       <p>Sign in securely through your patient portal to view the medication information shared by your care team.</p>
       <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Static hosting check</a></li>
+        <li><a class="sign-in-link" href="./launch.html">Sign in</a></li>
+        <li><a class="hosting-check-link" href="./health.html">Static hosting check</a></li>
       </ul>
     </section>
 
