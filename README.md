@@ -34,14 +34,15 @@ Regimen is for patients managing numerous medications looking to reconcile their
 Medication reconciliation addresses medication errors and gaps in communication, specifically omissions, duplications, dosing & timing mismatches, drug & condition interactions, outdated lists & confusion.
 
 **What the user can do with the app:**
-- Request & review their medications from disparate care settings and view results (including dosage instructions & time period) in one consolidated chart
-  - Select a hyperlink located under a listed medication. This hyperlink should open a new tab to [MedLinePlus] (https://medlineplus.gov/) educational material related to that specific medication / medication type.
-- Request & review their International Patient Summary (IPS), a portable summary of the health information available in the patient record. IPS includes problems, medications, allergies & intolerances, immunizations, and results.
+- Request & review their medications from disparate care settings (including dosage instructions, time period, status, intent/source, & refills allowed) in one consolidated chart. A drop-down menu allows the patient to view charts of **All,** **Active,** or **Historical** medications
+  - Select a hyperlink located under a listed medication. This hyperlink should open a new tab to [MedLinePlus](https://medlineplus.gov/) educational material related to that specific medication / medication type.
+- Request & review their **International Patient Summary (IPS)**, a portable summary of the health information available in the patient record. IPS includes problems, allergies & intolerances, medications, immunizations, and results & observations.
 - Download JSON file of their IPS document to share
 - Create a SMART Health Link QR Code to share IPS document
 
 **What was added or improved beyond the starter app:**
-The starter app was a patient standalone app that showed the signed-in patient's demographics, observations & SMART Health Link. This version focuses primarily upon medication reconciliation, its main feature being a chart of **Medications** pulled from the patient record. **Health education links** were added in the **Medications** chart, where the patient can select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus educational material related to that specific medication / medication type. The **UI** was altered to add a patient banner running across the top displaying patient name, date of birth, & age, a calm mint-green background & font/layout changes. 
+The starter app was a patient standalone app showing the signed-in patient's demographics, observations & SMART Health Link. This version focuses primarily upon medication reconciliation, its main feature being a chart of **Medications** pulled from the patient record. **Health education links** were added in the **Medications** chart, where the patient can select a hyperlink located under a listed medication. This hyperlink opens a new tab to MedLinePlus educational material related to that specific medication / medication type. The **IPS** was also altered to a more user-friendly viewing where patients can open each category of interest ("Problem list," "Allergies & intolerances," etc.) individually instead of sorting through a wall of text.
+The **UI** was altered to add a patient banner running across the top displaying patient name, date of birth, & age, a clinical blue background & font/layout changes. 
 
 ## Requirement 2: FHIR data retrieval & use
 **Sandbox:** `https://launch.smarthealthit.org/v/r4/sim/…/fhir` (FHIR R4, synthetic data).
