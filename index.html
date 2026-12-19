@@ -89,6 +89,7 @@
     .ips-section.results-section { grid-column: 1 / -1; }
     .ips-section-heading { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 13px; padding-bottom: 12px; border-bottom: 1px solid #E8EEF2; }
     .ips-section-icon { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px; background: var(--soft-teal); color: var(--teal-dark); font-size: 1rem; font-weight: 800; }
+    .ips-section-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .ips-section h3 { margin: 0; color: var(--ink); font-size: .98rem; letter-spacing: -.01em; }
     .ips-section-subtitle { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
     .ips-section ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: var(--ink); font-size: .88rem; overflow-wrap: anywhere; }
@@ -260,23 +261,23 @@
           </div>
           <div class="ips-sections" aria-label="International Patient Summary sections">
             <details class="ips-dropdown">
-              <summary><span class="ips-section-icon" aria-hidden="true">P</span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Problem list</span><span class="ips-section-subtitle">Conditions and health concerns</span></span></summary>
+              <summary><span class="ips-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 4H6a2 2 0 0 0-2 2v14h16V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M8 11h8M8 15h8M8 19h5"/></svg></span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Problem list</span><span class="ips-section-subtitle">Conditions and health concerns</span></span></summary>
               <div class="ips-dropdown-content"><ul id="ips-problems"><li>Loading…</li></ul></div>
             </details>
             <details class="ips-dropdown">
-              <summary><span class="ips-section-icon" aria-hidden="true">A</span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Allergies &amp; intolerances</span><span class="ips-section-subtitle">Recorded sensitivities and reactions</span></span></summary>
+              <summary><span class="ips-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M12 7v6M12 17h.01"/></svg></span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Allergies &amp; intolerances</span><span class="ips-section-subtitle">Recorded sensitivities and reactions</span></span></summary>
               <div class="ips-dropdown-content"><ul id="ips-allergies"><li>Loading…</li></ul></div>
             </details>
             <details class="ips-dropdown">
-              <summary><span class="ips-section-icon" aria-hidden="true">M</span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Medication summary</span><span class="ips-section-subtitle">Medication statements and orders</span></span></summary>
+              <summary><span class="ips-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m10.5 20.5 10-10a3.54 3.54 0 0 0-5-5l-10 10a3.54 3.54 0 0 0 5 5Z"/><path d="m8 13 3 3M14 7l3 3"/></svg></span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Medication summary</span><span class="ips-section-subtitle">Medication statements and orders</span></span></summary>
               <div class="ips-dropdown-content"><ul id="ips-medications"><li>Loading…</li></ul></div>
             </details>
             <details class="ips-dropdown">
-              <summary><span class="ips-section-icon" aria-hidden="true">I</span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Immunizations</span><span class="ips-section-subtitle">Recorded vaccination history</span></span></summary>
+              <summary><span class="ips-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m18 2 4 4M17 7l-3-3M3 21l10-10M8 6l10 10M6 8l10 10M4 10l10 10"/><path d="m14 4 6 6"/></svg></span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Immunizations</span><span class="ips-section-subtitle">Recorded vaccination history</span></span></summary>
               <div class="ips-dropdown-content"><ul id="ips-immunizations"><li>Loading…</li></ul></div>
             </details>
             <details class="ips-dropdown">
-              <summary><span class="ips-section-icon" aria-hidden="true">R</span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Results &amp; observations</span><span class="ips-section-subtitle">Laboratory and other recorded clinical measurements</span></span></summary>
+              <summary><span class="ips-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 3v18h18"/><path d="M7 14h3v4H7zM14 8h3v10h-3z"/></svg></span><span class="ips-dropdown-copy"><span class="ips-dropdown-title">Results &amp; observations</span><span class="ips-section-subtitle">Laboratory and other recorded clinical measurements</span></span></summary>
               <div class="ips-dropdown-content"><ul id="ips-results"><li>Loading…</li></ul></div>
             </details>
           </div>
