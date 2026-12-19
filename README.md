@@ -1,6 +1,6 @@
 # Regimen: Your Health In Your Hands
 
-A patient-facing SMART on FHIR app that helps patients reconcile medications & improve health literacy. The patient signs in against the SMART Health IT R4 sandbox. The app builds an International Patient Summary from that record and can create a SMART Health Link for it.
+A patient-facing SMART on FHIR app that helps patients reconcile medications & improve health literacy. The patient signs in against the SMART Health IT R4 sandbox. The app additionally builds an International Patient Summary from the patient's record and can create a SMART Health Link for it.
 
 - App: https://jtoney-code.github.io/Regimen/
 - Repository: https://github.com/jtoney-code/Regimen
@@ -25,7 +25,7 @@ Steps:
 ## Requirement 1: Working app & clear purpose
 ---
 **Who the app is for:** 
-Patients seeking to consolidate their medications from disparate clinics into one view
+Patients seeking to consolidate their medications from disparate clinics into one view, view their active and historical medications
 
 **What problem the app addresses:** 
 Medication reconciliation addresses medication errors and gaps in communication, specifically omissions, duplications, dosing & timing mismatches, drug & condition interactions, outdated lists & confusion.
@@ -38,7 +38,7 @@ Medication reconciliation addresses medication errors and gaps in communication,
 - Create a SMART Health Link QR Code to share IPS document
 
 **What was added or improved beyond the starter app:**
-The starter app was a patient standalone app that showed the signed-in patient's demographics, observations & SMART Health Link. This version focuses primarily upon medication reconciliation, its main feature being a chart of **Current Medications** pulled from the patient record. **Health education links** were added in the **Current Medications** chart, where the patient can select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus educational material related to that specific medication / medication type. The **UI** was altered to add a patient banner running across the top displaying patient name, date of birth, & age, a calm mint-green background & font/layout changes. 
+The starter app was a patient standalone app that showed the signed-in patient's demographics, observations & SMART Health Link. This version focuses primarily upon medication reconciliation, its main feature being a chart of **Medications** pulled from the patient record. **Health education links** were added in the **Medications** chart, where the patient can select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus educational material related to that specific medication / medication type. The **UI** was altered to add a patient banner running across the top displaying patient name, date of birth, & age, a calm mint-green background & font/layout changes. 
 
 ## Requirement 2: FHIR data retrieval & use
 ---
