@@ -1,6 +1,7 @@
-# Regimen: Your Health In Your Hands
+# Regimen 
+*Your Health In Your Hands*
 
-A patient-facing SMART on FHIR app that helps patients reconcile medications & improve health literacy. The patient signs in against the SMART Health IT R4 sandbox. The app additionally builds an International Patient Summary from the patient's record and can create a SMART Health Link for it.
+A patient-facing SMART on FHIR app that helps patients reconcile medications & improve health literacy. The patient signs in against the SMART Health IT R4 sandbox. The app additionally builds an International Patient Summary from the patient's record and can create a SMART Health Link for their IPS.
 
 - App: https://jtoney-code.github.io/Regimen/
 - Repository: https://github.com/jtoney-code/Regimen
@@ -83,10 +84,11 @@ Regimen intends to present information to its intended user accurately & underst
   -  The app requests read-only resources, so cannot create, update or delete information.
   -  Sandbox & synthetic data only
   -  SMART Health Link uses the public demonstration server `api.vaxx.link` while a real deployment hosts its own encrypted files with passcode & expiry
-  -  
+  -  The purpose of the Regimen app is to be a medication reconciliation app, so accuracy of charted medications proves to be a 
 
 ## Requirement 6: "Kill and Clipboard" feature
-The app allows the patient to view their International Patient Summary (including
+The app allows the patient to view their International Patient Summary
+`index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/). [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
 
 ## Files
 
@@ -97,6 +99,3 @@ The app allows the patient to view their International Patient Summary (includin
 | `health.html` | Static hosting smoke check. |
 | `.nojekyll` | Serves the files as-is on GitHub Pages. |
 | `README.md` | Publishing instructions and how to sign in. |
-
-## Patient sign-in
-`launch.html` starts a standalone launch at the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/). The scope includes `patient/Patient.read` plus the summary resources (AllergyIntolerance, Condition, MedicationRequest, Immunization, Observation). The sandbox does not implement `Patient/$summary`, so `index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/). [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
