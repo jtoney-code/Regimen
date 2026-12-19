@@ -19,9 +19,9 @@ Steps:
 2. On **Patient Login**, choose any patient and select **Login**. The sandbox accepts any password for its demo users.
 3. On **Authorize App Launch**, review the requested permissions and select **Approve.**
 4. The browser returns to `index.html.` **Success:** the page titled **Regimen** shows in descending order:
-- Patient banner (including patient name, date of birth & age)
-- Chart of patient's medications with drop-down menu allowing the patient to view charts of **All,** **Active,** or **Historical** medications
-- International Patient Summary (IPS) & buttons allowing for downloading IPS document and creating a SMART Health Link.
+  -  Patient banner (including patient name, date of birth & age)
+  - Chart of patient's medications with drop-down menu allowing the patient to view charts of **All,** **Active,** or **Historical** medications
+  - International Patient Summary (IPS) & buttons allowing for downloading IPS document and creating a SMART Health Link.
 5. Try following a health education link: In the **Medications** chart, find & select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus educational material related to that specific medication or medication type.
 6. Return to main **Regimen** page in original tab.
 7. At the bottom of the record, select **Create SMART Health Link** and scan the QR code with a phone.
