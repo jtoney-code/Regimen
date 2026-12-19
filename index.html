@@ -47,10 +47,13 @@
     }
     .patient-label { display: flex; align-items: center; gap: 13px; min-width: 0; }
     .avatar {
-      display: grid; place-items: center; flex: 0 0 46px; height: 46px;
-      border-radius: 50%; background: #CCFBF1; color: #115E59;
+      position: relative; display: grid; place-items: center;
+      flex: 0 0 54px; width: 54px; height: 54px;
+      border-radius: 50%; background: linear-gradient(145deg, #E6FFFA 0%, #CCFBF1 58%, #B7E8E0 100%);
+      color: #0F766E; border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 2px #B7E4DE, 0 4px 12px rgba(15, 118, 110, .14);
     }
-    .avatar svg { width: 23px; height: 23px; }
+    .avatar svg { width: 27px; height: 27px; stroke-width: 1.7; }
     .patient-kicker { margin: 0 0 2px; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
     .patient-name { margin: 0; font-size: 1.12rem; font-weight: 700; overflow-wrap: anywhere; }
     .patient-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: .92rem; }
