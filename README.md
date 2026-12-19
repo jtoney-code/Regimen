@@ -18,21 +18,24 @@ Steps:
 1. Open the first URL above. The page shows **"Welcome to Regimen."** Select **Sign in**. The page should then show **"Starting patient sign-in…"** and redirects to the sandbox.
 2. On **Patient Login**, choose any patient and select **Login**. The sandbox accepts any password for its demo users.
 3. On **Authorize App Launch**, review the requested permissions and select **Approve.**
-4. The browser returns to `index.html.` **Success:** the page titled **Regimen** shows in descending order a patient banner (including patient name, date of birth & age), a chart of patient's current medications, the patient's International Patient Summary (IPS), & buttons allowing for downloading IPS document and creating a SMART Health Link.
-5. Try following a health education link: In the **Current Medications** chart, find & select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus educational material related to that specific medication / medication type.
+4. The browser returns to `index.html.` **Success:** the page titled **Regimen** shows in descending order:
+- Patient banner (including patient name, date of birth & age)
+- Chart of patient's medications with drop-down menu allowing the patient to view charts of **All,** **Active,** or **Historical** medications
+- International Patient Summary (IPS) & buttons allowing for downloading IPS document and creating a SMART Health Link.
+5. Try following a health education link: In the **Medications** chart, find & select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus educational material related to that specific medication or medication type.
 6. Return to main **Regimen** page in original tab.
 7. At the bottom of the record, select **Create SMART Health Link** and scan the QR code with a phone.
 
 ## Requirement 1: Working app & clear purpose
 **Who the app is for:** 
-Patients seeking to consolidate their medications from disparate clinics into one view, view their active and historical medications
+Regimen is for patients managing numerous medications looking to reconcile their medications into one clear, consolidated view & learn more about their active & historical medications.
 
 **What problem the app addresses:** 
 Medication reconciliation addresses medication errors and gaps in communication, specifically omissions, duplications, dosing & timing mismatches, drug & condition interactions, outdated lists & confusion.
 
 **What the user can do with the app:**
 - Request & review their medications from disparate care settings and view results (including dosage instructions & time period) in one consolidated chart
-  - Select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus educational material related to that specific medication / medication type.
+  - Select a hyperlink located under a listed medication. This hyperlink should open a new tab to MedLinePlus [(`https://medlineplus.gov/`)} educational material related to that specific medication / medication type.
 - Request & review their International Patient Summary (IPS), a portable summary of the health information available in the patient record. IPS includes problems, medications, allergies & intolerances, immunizations, and results.
 - Download JSON file of their IPS document to share
 - Create a SMART Health Link QR Code to share IPS document
