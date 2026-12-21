@@ -91,7 +91,7 @@ Regimen intends to present information to its intended user accurately & underst
   -  The purpose of the Regimen app is to be a medication reconciliation app, so accuracy of charted medications proves to be a challenge. For example, patients may not be taking medications charted as `active`.
 
 ## Requirement 6: "Kill and Clipboard" feature
-The app allows the patient to view their International Patient Summary
+The app allows the patient to view their **International Patient Summary**
 
 `index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/).
 
