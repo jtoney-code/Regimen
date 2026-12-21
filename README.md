@@ -74,7 +74,6 @@ Loaded from jsDelivr in both `launch.html` and `index.html`
 | Redirect URI | Browser returns to `index.html` after authorization, resolved by the library to `https://jtoney-code.github.io/Regimen/index.html`. This URL must match the registered configuration so codes are only directed to the Regimen app. |
 | Starting authorization `FHIR.oauth2.authorize()` | Authorization is started in `launch.html` calling `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })`. The app supplies the FHIR server's `iss` & the SMART client (SMART on FHIR Javascript Client Library, or `fhirclient`) discovers the authorization endpoint & performs the browser redirect to `index.html`. |
 | Completing authorization `FHIR.oauth2.ready()` | The return is handled in `index.html` using `FHIR.oauth2.ready()`. The app does not exchange the authorization for an access token, but delegates that OAuth work - including processing the response & obtaining or restoring access tokens - to the SMART client library. The app uses the resulting authentication `client` to make FHIR requests. |
-[HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
 
 ## Requirement 4: Accurate and understandable information
 Regimen intends to present information to its intended user accurately & understandably. Here is how the app reacts when information is missing or unavailable, and limitations in what the app displays:
@@ -109,4 +108,4 @@ The app allows the patient to view their International Patient Summary
 I'm Julia Toney, a Health Information Management graduate student at Southwestern Oklahoma State University. I created Regimen as a love letter to my grandma, Sandra, who raised me. My grandma passed away in October 2026 after a long battle with cancer & multiple health complications. Being in & out of healthcare settings the last year of her life made transitions of care essential for her well-being. I deeply appreciate her care team & all the health professionals who helped my grandma along the way. I hope through continuing to develop my health information interoperability skills through the HL7 Break the Code program I can simplify workflows for health professionals and encourage patients to be more confidently involved in their own care.
 
 ## Sources
-
+References: [SMART App Launch](https://hl7.org/fhir/smart-app-launch/) · [FHIR R4](https://hl7.org/fhir/R4/) · [International Patient Summary](https://hl7.org/fhir/uv/ips/) · [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html)
