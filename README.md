@@ -105,7 +105,7 @@ The app allows the patient to view their International Patient Summary
 | `README.md` | Publishing instructions and how to sign in. |
 
 ## Author
-I'm Julia Toney, a Health Information Management graduate student at Southwestern Oklahoma State University. I created Regimen as a love letter to my grandma, Sandra, who raised me. My grandma passed away in October 2026 after a long battle with cancer & multiple health complications. Being in & out of healthcare settings the last year of her life made transitions of care essential for her well-being. I deeply appreciate her care team & all the health professionals who helped my grandma along the way. I hope through continuing to develop my health information interoperability skills through the HL7 Break the Code program I can simplify workflows for health professionals and encourage patients to be involved in their own care.
+I'm Julia Toney, a Health Information Management graduate student at Southwestern Oklahoma State University. I created Regimen as a love letter to my grandma, Sandra, who raised me. My grandma passed away in October 2026 after a long battle with cancer & multiple health complications. Being in & out of healthcare settings the last year of her life made transitions of care essential for her well-being. I deeply appreciate her care team & all the health professionals who helped my grandma along the way. I hope through continuing to develop my health information interoperability skills through the HL7 Break the Code program I can simplify workflows for health professionals and encourage patients to be more confidently involved in their own care.
 
 ## Sources
 
