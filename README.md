@@ -74,6 +74,7 @@ Loaded from jsDelivr in both `launch.html` and `index.html`
 | Redirect URI | Browser returns to `index.html` after authorization, resolved by the library to `https://jtoney-code.github.io/Regimen/index.html`. This URL must match the registered configuration so codes are only directed to the Regimen app. |
 | Starting authorization `FHIR.oauth2.authorize()` | Authorization is started in `launch.html` calling `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })`. The app supplies the FHIR server's `iss` & the SMART client (SMART on FHIR Javascript Client Library, or `fhirclient`) discovers the authorization endpoint & performs the browser redirect to `index.html`. |
 | Completing authorization `FHIR.oauth2.ready()` | The return is handled in `index.html` using `FHIR.oauth2.ready()`. The app does not exchange the authorization for an access token, but delegates that OAuth work - including processing the response & obtaining or restoring access tokens - to the SMART client library. The app uses the resulting authentication `client` to make FHIR requests. |
+[HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
 
 ## Requirement 4: Accurate and understandable information
 Regimen intends to present information to its intended user accurately & understandably. Here is how the app reacts when information is missing or unavailable, and limitations in what the app displays:
@@ -92,7 +93,7 @@ Regimen intends to present information to its intended user accurately & underst
 
 ## Requirement 6: "Kill and Clipboard" feature
 The app allows the patient to view their International Patient Summary
-`index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/). [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+`index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/).
 
 ## Files
 
