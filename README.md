@@ -88,7 +88,7 @@ Regimen intends to present information to its intended user accurately & underst
   -  The app requests read-only resources, so cannot create, update or delete information.
   -  Sandbox & synthetic data only
   -  SMART Health Link uses the public demonstration server `api.vaxx.link` while a real deployment hosts its own encrypted files with passcode & expiry
-  -  The purpose of the Regimen app is to be a medication reconciliation app, so accuracy of charted medications proves to be a 
+  -  The purpose of the Regimen app is to be a medication reconciliation app, so accuracy of charted medications proves to be a challenge. For example, patients may not be taking medications charted as `active`.
 
 ## Requirement 6: "Kill and Clipboard" feature
 The app allows the patient to view their International Patient Summary
